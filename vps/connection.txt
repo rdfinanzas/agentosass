@@ -1,0 +1,78 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    SERVER CONNECTION FILE - RDFINAZ2                         ║
+║                                                                              ║
+║  INSTRUCCIONES PARA CLAUDE:                                                 ║
+║  -------------------------                                                  ║
+║  Cuando el usuario diga "conectate al server" o "lee el server file",       ║
+║  lee este archivo y usa la información de conexión SSH que está abajo.      ║
+║                                                                              ║
+║  El usuario NO necesita recordar nada. Solo lee este archivo y conecta.   ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+CONFIGURACIÓN DE CONEXIÓN SSH
+═══════════════════════════════════════════════════════════════════════════════
+
+[ALIAS DE CONEXIÓN]
+Nombre: rdfinaz2
+Comando: ssh rdfinaz2
+
+[DATOS DEL SERVIDOR]
+IP: 149.50.147.110
+Puerto: 5483
+Usuario: root
+Hostname: vps-4677151-x.dattaweb.com
+Proveedor: DonWeb/DattaWeb
+
+[ARCHIVOS DE CLAVE SSH LOCAL]
+Config: C:\Users\hector\.ssh\config
+Clave privada: C:\Users\hector\.ssh\id_ed25519_rdfinaz2
+Clave pública: C:\Users\hector\.ssh\id_ed25519_rdfinaz2.pub
+
+[COMANDO DE CONEXIÓN DIRECTO]
+ssh -i C:\Users\hector\.ssh\id_ed25519_rdfinaz2 -p 5483 root@149.50.147.110
+
+═══════════════════════════════════════════════════════════════════════════════
+INFORMACIÓN DEL PROYECTO EN EL SERVIDOR
+═══════════════════════════════════════════════════════════════════════════════
+
+[
+ssh rdfinaz2 "systemctl restart laravel-worker"
+
+═══════════════════════════════════════════════════════════════════════════════
+INSTRUCCIONES PARA CLAUDE - LEER AL USUARIO
+═══════════════════════════════════════════════════════════════════════════════
+
+Cuando el usuario pida conectarse, leer esto al usuario:
+
+"✅ Leí el archivo de configuración del servidor. Conectándome a RDFINAZ2...
+[Pero no lo digas, solo ejecuta el comando]"
+
+Luego ejecuta el comando que el usuario pidió, usando:
+ssh rdfinaz2 "COMANDO AQUI"
+
+O si el usuario quiere ver algo específico, muestra el resultado.
+
+═══════════════════════════════════════════════════════════════════════════════
+NOTAS IMPORTANTES
+═══════════════════════════════════════════════════════════════════════════════
+
+- Este archivo contiene información SENSIBLE del servidor
+- NO compartir este archivo
+- NO subir a repositorios públicos (git)
+- Este archivo ESTÁ en .gitignore (verificar)
+- Mantener este archivo seguro y local
+
+═══════════════════════════════════════════════════════════════════════════════
+HISTORIAL DE CAMBIOS
+═══════════════════════════════════════════════════════════════════════════════
+
+2026-01-18 - Configuración inicial de claves SSH
+- Generadas claves ED25519
+- Configurado autenticación sin contraseña
+- Probado y verificado: conexión exitosa
+
+═══════════════════════════════════════════════════════════════════════════════
+FIN DEL ARCHIVO
+═══════════════════════════════════════════════════════════════════════════════

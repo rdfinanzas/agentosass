@@ -1,0 +1,249 @@
+{
+    "blocks": [
+        {
+            "id": 1,
+            "tipo": "detector",
+            "descripcion": "Detectar mensaje inicial del cliente",
+            "detalles": {
+                "palabras_clave": [
+                    "hola",
+                    "buenas",
+                    "quiero",
+                    "consultar",
+                    "producto",
+                    "pedido"
+                ],
+                "mensaje_bienvenida": "¡Hola! Soy tu agente de ventas. Para ayudarte mejor, necesito verificar tu información. ¿Me permites?"
+            }
+        },
+        {
+            "id": 2,
+            "tipo": "herramienta",
+            "descripcion": "Identificar número de teléfono del cliente",
+            "detalles": {
+                "herramienta": "@clientes",
+                "accion": "identificar_telefono",
+                "parametros": "mensaje_cliente",
+                "resultado_esperado": "número de teléfono identificado"
+            }
+        },
+        {
+            "id": 3,
+            "tipo": "herramienta",
+            "descripcion": "Verificar si el cliente existe en base de datos",
+            "detalles": {
+                "herramienta": "@clientes",
+                "accion": "buscar_por_telefono",
+                "parametros": "numero_telefono",
+                "resultado_esperado": "cliente encontrado o no encontrado"
+            }
+        },
+        {
+            "id": 4,
+            "tipo": "condicion",
+            "descripcion": "¿El cliente existe en la base de datos?",
+            "detalles": {
+                "condicion": "cliente_encontrado == false",
+                "rama_si": "agregar_cliente",
+                "rama_no": "verificar_pedidos",
+                "opciones": []
+            }
+        },
+        {
+            "id": 5,
+            "tipo": "herramienta",
+            "descripcion": "Agregar nuevo cliente a la base de datos",
+            "detalles": {
+                "herramienta": "@clientes",
+                "accion": "crear_cliente",
+                "parametros": "numero_telefono",
+                "resultado_esperado": "cliente registrado exitosamente"
+            }
+        },
+        {
+            "id": 6,
+            "tipo": "herramienta",
+            "descripcion": "Verificar pedidos pendientes del cliente",
+            "detalles": {
+                "herramienta": "@pedidos",
+                "accion": "buscar_pedidos_pendientes",
+                "parametros": "id_cliente",
+                "resultado_esperado": "lista de pedidos pendientes o vacía"
+            }
+        },
+        {
+            "id": 7,
+            "tipo": "condicion",
+            "descripcion": "¿El cliente tiene pedidos pendientes?",
+            "detalles": {
+                "condicion": "pedidos_pendientes.length > 0",
+                "rama_si": "gestionar_pedido_anterior",
+                "rama_no": "consultar_productos",
+                "opciones": []
+            }
+        },
+        {
+            "id": 8,
+            "tipo": "mensaje",
+            "descripcion": "Consultar al cliente sobre pedido pendiente anterior",
+            "detalles": {
+                "contenido": "Veo que tienes un pedido pendiente. ¿Qué te gustaría hacer? 1) Descartar el pedido anterior, 2) Agregar productos al pedido existente, 3) Cancelar el anterior y generar uno nuevo"
+            }
+        },
+        {
+            "id": 9,
+            "tipo": "condicion",
+            "descripcion": "¿Qué opción elige el cliente?",
+            "detalles": {
+                "condicion": "respuesta_cliente",
+                "rama_si": "",
+                "rama_no": "",
+                "opciones": [
+                    "descartar",
+                    "agregar",
+                    "nuevo"
+                ]
+            }
+        },
+        {
+            "id": 10,
+            "tipo": "herramienta",
+            "descripcion": "Actualizar pedido existente con nuevos productos",
+            "detalles": {
+                "herramienta": "@pedidos",
+                "accion": "actualizar_pedido",
+                "parametros": "id_pedido, productos_agregados",
+                "resultado_esperado": "pedido actualizado"
+            }
+        },
+        {
+            "id": 11,
+            "tipo": "herramienta",
+            "descripcion": "Cancelar pedido anterior y generar uno nuevo",
+            "detalles": {
+                "herramienta": "@pedidos",
+                "accion": "cancelar_y_crear_nuevo",
+                "parametros": "id_pedido_anterior, id_cliente",
+                "resultado_esperado": "pedido anterior cancelado, nuevo pedido creado"
+            }
+        },
+        {
+            "id": 12,
+            "tipo": "mensaje",
+            "descripcion": "Solicitar consulta de productos al cliente",
+            "detalles": {
+                "contenido": "Perfecto. Ahora cuéntame, ¿qué productos estás buscando hoy?"
+            }
+        },
+        {
+            "id": 13,
+            "tipo": "herramienta",
+            "descripcion": "Buscar producto solicitado en lista de precios",
+            "detalles": {
+                "herramienta": "@productos",
+                "accion": "buscar_producto",
+                "parametros": "nombre_producto",
+                "resultado_esperado": "producto encontrado con detalles y precio"
+            }
+        },
+        {
+            "id": 14,
+            "tipo": "condicion",
+            "descripcion": "¿El producto existe en la lista?",
+            "detalles": {
+                "condicion": "producto_encontrado == false",
+                "rama_si": "producto_no_existe",
+                "rama_no": "verificar_presentacion",
+                "opciones": []
+            }
+        },
+        {
+            "id": 15,
+            "tipo": "mensaje",
+            "descripcion": "Informar que el producto no está disponible",
+            "detalles": {
+                "contenido": "Lamentablemente, actualmente no tenemos esa unidad disponible en stock."
+            }
+        },
+        {
+            "id": 16,
+            "tipo": "condicion",
+            "descripcion": "¿El producto existe pero no coincide la presentación?",
+            "detalles": {
+                "condicion": "presentacion_coincide == false",
+                "rama_si": "ofrecer_alternativa",
+                "rama_no": "mostrar_detalles",
+                "opciones": []
+            }
+        },
+        {
+            "id": 17,
+            "tipo": "mensaje",
+            "descripcion": "Ofrecer producto alternativo disponible",
+            "detalles": {
+                "contenido": "Tenemos disponible en presentación [presentación_disponible]. ¿Te interesa?"
+            }
+        },
+        {
+            "id": 18,
+            "tipo": "mensaje",
+            "descripcion": "Mostrar detalles y precio del producto",
+            "detalles": {
+                "contenido": "Excelente elección. Tenemos [nombre_producto] en presentación [presentación] a $[precio]. ¿Cuántas unidades deseas?"
+            }
+        },
+        {
+            "id": 19,
+            "tipo": "herramienta",
+            "descripcion": "Registrar producto en pedido pendiente",
+            "detalles": {
+                "herramienta": "@pedidos",
+                "accion": "agregar_producto_pedido",
+                "parametros": "id_pedido, id_producto, cantidad",
+                "resultado_esperado": "producto agregado al pedido en estado pendiente"
+            }
+        },
+        {
+            "id": 20,
+            "tipo": "condicion",
+            "descripcion": "¿El cliente quiere agregar más productos?",
+            "detalles": {
+                "condicion": "cliente_quiere_mas == true",
+                "rama_si": "consultar_productos",
+                "rama_no": "finalizar_pedido",
+                "opciones": []
+            }
+        },
+        {
+            "id": 21,
+            "tipo": "mensaje",
+            "descripcion": "Mostrar medios de pago disponibles",
+            "detalles": {
+                "contenido": "¡Perfecto! Tu pedido está casi listo. Los medios de pago disponibles son: transferencia bancaria, tarjeta de crédito\/débito, y efectivo en punto de retiro."
+            }
+        },
+        {
+            "id": 22,
+            "tipo": "mensaje",
+            "descripcion": "Informar sobre coordinación humana de envío",
+            "detalles": {
+                "contenido": "Una vez realizado el pago, un agente humano se contactará contigo para coordinar el envío. Por favor, ¿podrías compartirme la dirección donde deseas recibir el producto?"
+            }
+        },
+        {
+            "id": 23,
+            "tipo": "finalizar",
+            "descripcion": "Finalizar conversación y esperar respuesta del cliente",
+            "detalles": {
+                "despedida": "Quedo atento a tu confirmación de pago. ¡Gracias por tu compra!",
+                "esperar_respuesta": true
+            }
+        }
+    ],
+    "sugerencias_mejora": [
+        "Agregar validación de dirección antes de finalizar",
+        "Incluir opción para enviar resumen del pedido por WhatsApp",
+        "Agregar bloque para confirmar datos del cliente antes de procesar",
+        "Implementar recordatorio automático para pedidos pendientes no gestionados"
+    ]
+}

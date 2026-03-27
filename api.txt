@@ -1,0 +1,190 @@
+Nombre: Distribuidora Integral S.A.
+Razón Social: Distribuidora Integral Servicios S.A. - CUIT: 30-71234567-9
+Fundación: 2005
+descripcion: somos una empresa proveedora de productos de limpieza y comestibles de calidad a comercios minoristas, instituciones y pymes con entrega rápida y precios competitivos.
+Valores: Compromiso, eficiencia logística, transparencia comercial y servicio personalizado. En Posadas
+POLÍTICAS COMERCIALES
+Condiciones de venta
+    Mínimo de compra: $15.000 (ARS) para entrega a domicilio
+    Sin mínimo: Retiro en depósito (Villa Martelli, Buenos Aires)
+  
+    n)
+
+HORARIOS DE ATENCIÓN      
+Administración y ventas: Lunes a viernes 8:30 a 18:00hs     
+Depósito para retiros: Lunes a viernes 8:00 a 16:30hs (calle Maipú 2345, Villa Martelli)    
+Soporte WhatsApp: Lunes a viernes 8:00 a 20:00hs | Sábados 9:00 a 13:00hs     
+Emergencias logísticas: Teléfono 24h 3764 38-5897
+Horarios de entrega: Lunes a viernes 8:00 a 17:00hs (turno asignado previamente)
+Devoluciones: Únicamente por producto dañado o error en pedido (notificar dentro de 24h de recepció
+
+INFORMACIÓN DE CONTACTO      
+Web: www.distribuidoraintegral.com.ar     
+Email general: info@distribuidoraintegral.com.ar     
+Pedidos: pedidos@distribuidoraintegral.com.ar     
+WhatsApp: +54 9 3764 38-5897 (solo mensajes de texto)     
+Redes sociales: @DistribuidoraIntegral (Instagram y Facebook)
+
+Depósito: Maipú 2345, Villa Martelli, Provincia de Buenos Aires     
+
+Formas de pago:         
+Efectivo (5% descuento)         
+Transferencia bancaria (24h hábiles)         
+Tarjeta débito/crédito (hasta 3 cuotas sin interés)         
+Cuenta corriente (solo clientes con antigüedad >6 meses)
+
+
+📞 PROCESO DE PEDIDO
+
+    Registro: Clientes nuevos completan formulario web o llaman al (011) 4567-8900
+    Cotización: Enviar lista de productos vía WhatsApp (11) 5555-1234 o email pedidos@distribuidoraintegral.com.ar
+    Confirmación: Recibirás orden de compra con totales y condiciones
+    Pago: Acreditar según modalidad elegida
+    Entrega: Coordinación de día/horario por SMS o llamada
+
+Clientes recurrentes pueden usar sistema de pedidos online: pedidos.distribuidoraintegral.com.ar (usuario y clave asignados)
+⏰ HORARIOS DE ATENCIÓN
+
+    Administración y ventas: Lunes a viernes 8:30 a 18:00hs
+    Depósito para retiros: Lunes a viernes 8:00 a 16:30hs (calle Maipú 2345, Villa Martelli)
+    Soporte WhatsApp: Lunes a viernes 8:00 a 20:00hs | Sábados 9:00 a 13:00hs
+    Emergencias logísticas: Teléfono 24h 3764 38-5897
+
+🗺️ ÁREAS DE COBERTURA
+✅ Entrega directa: Ciudad de Buenos Aires y 42 localidades del Gran Buenos Aires
+✅ Distribuidores asociados: Interior de Buenos Aires (La Plata, Mar del Plata, Bahía Blanca)
+✅ Envíos a todo el país: Mediante transporte terrestre contratado (FOB depósito)
+Lista completa de localidades en: www.distribuidoraintegral.com.ar/cobertura
+❓ PREGUNTAS FRECUENTES (FAQ)
+Q: ¿Hacen envíos a domicilio particular?
+R: Solo a comercios registrados (CUIL/CUIT). No realizamos venta minorista a particulares.
+Q: ¿Tienen precios especiales para instituciones?
+R: Sí, ofrecemos descuentos del 8-12% para escuelas, hospitales y ONGs con documentación habilitante.
+Q: ¿Puedo modificar un pedido ya confirmado?
+R: Solo hasta 4 horas antes del horario de carga programada. Comunicarse urgentemente al (11) 5555-1234.
+Q: ¿Los productos tienen garantía?
+R: Todos los productos tienen garantía de fábrica. Artículos vencidos se reemplazan sin cargo dentro de las 24h de recepción.
+Q: ¿Trabajan con marcas propias?
+R: Sí, línea "Integral Hogar" (limpieza) y "Sabores del Sur" (comestibles) con 15% de descuento vs. marcas líderes.
+📧 INFORMACIÓN DE CONTACTO
+
+    Web: www.distribuidoraintegral.com.ar
+    Email general: info@distribuidoraintegral.com.ar
+    Pedidos: pedidos@distribuidoraintegral.com.ar
+    WhatsApp: +54 9 3764 38-5897 (solo mensajes de texto)
+    Depósito: Maipú 2345, Villa Martelli, Provincia de Buenos Aires
+    Redes sociales: @DistribuidoraIntegral (Instagram y Facebook)
+
+⚠️ NOTAS IMPORTANTES PARA EL BOT
+
+    Precios: Siempre aclarar "sujetos a cambio sin previo aviso. Consultar vigencia al momento del pedido".
+    Stock: "Disponibilidad sujeta a confirmación logística. En caso de falta, se propone alternativa equivalente".
+    Promociones: Vigentes solo para pedidos superiores a $30.000 y no acumulables con otras ofertas.
+    Facturación: Todos los pedidos se facturan con sus datos fiscales completos (requiere CUIT/CUIL al registrarse).
+
+
+
+
+  1. Health check: http://localhost/mock-api.php?endpoint=health
+  2. Productos alimentos: http://localhost/mock-api.php?endpoint=products&category=alimentos
+  3. Productos limpieza: http://localhost/mock-api.php?endpoint=products&category=limpieza
+  4. Stock producto: http://localhost/mock-api.php?endpoint=stock&id=1
+
+
+  Ti---
+  API Keys Válidas para Testing:
+  ┌───────────────────┬───────────────────────┐
+  │      API Key      │          Uso          │
+  ├───────────────────┼───────────────────────┤
+  │ dist_mock_123456  │ Principal (usar esta) │
+  ├───────────────────┼───────────────────────┤
+  │ test_token_abc789 │ Alternativa 1         │
+  ├───────────────────┼───────────────────────┤
+  │ demo_key_xyz000   │ Alternativa 2         │
+  └───────────────────┴───────────────────────┘
+  ---
+  Métodos de Autenticación Soportados:
+
+  1. API Key en Header (Recomendado)
+
+  X-API-Key: dist_mock_123456
+
+  2. Bearer Token
+
+  Authorization: Bearer dist_mock_123456
+
+  3. Parámetro URL (solo para testing)
+
+  ?api_key=dist_mock_123456
+
+  ---
+  Configuración Actualizada para tu Formulario:
+
+  Herramienta 1: Buscar Productos
+  Campo del Formulario: Nombre de la herramienta
+  Valor a Copiar: Buscar Productos
+  ────────────────────────────────────────
+  Campo del Formulario: ID de la herramienta
+  Valor a Copiar: buscar_productos
+  ────────────────────────────────────────
+  Campo del Formulario: Descripción (para la IA)
+  Valor a Copiar: Busca productos por nombre, SKU o marca en el catálogo de la distribuidora.
+    Requiere autenticación con API Key.
+  ────────────────────────────────────────
+  Campo del Formulario: URL del Endpoint
+  Valor a Copiar: http://localhost/Agento_saas/Source/mock-api.php?endpoint=products&search={query}
+  ────────────────────────────────────────
+  Campo del Formulario: Método HTTP
+  Valor a Copiar: GET (seleccionar)
+  ────────────────────────────────────────
+  Campo del Formulario: Tipo de Autenticación
+  Valor a Copiar: API Key en Header (seleccionar)
+  ────────────────────────────────────────
+  Campo del Formulario: Token/API Key
+  Valor a Copiar: dist_mock_123456
+  ────────────────────────────────────────
+  Campo del Formulario: Parámetros
+  Valor a Copiar: Agregar 1 parámetro:
+  ────────────────────────────────────────
+  Campo del Formulario: &nbsp;&nbsp;Nombre del parámetro
+  Valor a Copiar: query
+  ────────────────────────────────────────
+  Campo del Formulario: &nbsp;&nbsp;Tipo
+  Valor a Copiar: string
+  ────────────────────────────────────────
+  Campo del Formulario: &nbsp;&nbsp;Requerido
+  Valor a Copiar: ✅ (marcar)
+  ────────────────────────────────────────
+  Campo del Formulario: &nbsp;&nbsp;Descripción
+  Valor a Copiar: Texto a buscar (nombre, SKU o marca)
+  ---
+  Herramienta 2: Consultar Stock
+  Campo: Nombre
+  Valor: Consultar Stock
+  ────────────────────────────────────────
+  Campo: ID
+  Valor: consultar_stock
+  ────────────────────────────────────────
+  Campo: Descripción
+  Valor: Consulta el stock disponible de un producto por ID. Requiere autenticación.
+  ────────────────────────────────────────
+  Campo: URL
+  Valor: http://localhost/Agento_saas/Source/mock-api.php?endpoint=stock&id={product_id}
+  ────────────────────────────────────────
+  Campo: Método
+  Valor: GET
+  ────────────────────────────────────────
+  Campo: Tipo de Autenticación
+  Valor: API Key en Header
+  ────────────────────────
+
+
+
+
+cuando un cliente te escribe, identifica el numero de telefono que te escribio, verifica si esta en la base de datos, si no esta agregale, 
+no repitas los cliente, luego revisa si existe pedidos pendiente del cliente, si existe consultale si va a descartar el pedido anterior, o si 
+quiere agregar esos pedido a su pedido, o si quiere rechazar y generar un nuevo. en funcion de lo que te dice el cliente, o actualiza el pedido
+ actual, o cancela el pedido anterior y generar uno nuevo. ahi el cliente te va comenzar a consultar por productos, mira tu lista de precio y pasale,
+ en el caso que no exista el producto, no inventes, decile que actualmente esa unidad no tenes, si existe el producto pero no coincide con la presentacion,
+ ofrecele, ahi el cliente comenzara a hacerte los pedidos, anda registrando en tu lista de pedido en estado pendiente. cuando el cliente finaliza, le pasas los medios de pagos, 
+y le dicis que un humano va estar coordinando el envio. que te deje la direccion donde quiere recibir el producto una vez pagado────────────────

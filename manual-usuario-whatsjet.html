@@ -1,0 +1,3021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Usuario - WhatsJet SaaS</title>
+    <style>
+        :root {
+            --primary: #5e72e4;
+            --primary-dark: #4e5bd8;
+            --secondary: #8898aa;
+            --success: #2dce89;
+            --info: #11cdef;
+            --warning: #fb6340;
+            --danger: #f5365c;
+            --dark: #32325d;
+            --light: #f8f9fe;
+            --white: #ffffff;
+            --gray-100: #f6f9fc;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #525f7f;
+            --gray-800: #32325d;
+            --gray-900: #212529;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--gray-800);
+            background: var(--gray-100);
+        }
+        
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        a:hover {
+            color: var(--primary-dark);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--white);
+            border-right: 1px solid var(--gray-200);
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: var(--primary);
+            color: var(--white);
+            text-align: center;
+        }
+        
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-header p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+        
+        .nav-section {
+            margin-bottom: 20px;
+        }
+        
+        .nav-section-title {
+            padding: 10px 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-500);
+        }
+        
+        .nav-item {
+            display: block;
+            padding: 10px 20px;
+            color: var(--gray-700);
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .nav-item.active {
+            background: var(--gray-100);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .nav-item .icon {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Role Selector */
+        .role-selector {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-100);
+        }
+        
+        .role-selector label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 8px;
+        }
+        
+        .role-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .role-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid var(--gray-300);
+            background: var(--white);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .role-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: var(--white);
+        }
+        
+        .role-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 40px;
+            min-height: 100vh;
+        }
+        
+        .content-section {
+            display: none;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-header {
+            border-bottom: 2px solid var(--gray-200);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .section-header h2 {
+            font-size: 1.75rem;
+            color: var(--gray-800);
+            margin-bottom: 10px;
+        }
+        
+        .section-header p {
+            color: var(--gray-600);
+            font-size: 1rem;
+        }
+        
+        h3 {
+            font-size: 1.35rem;
+            color: var(--gray-800);
+            margin: 30px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        h4 {
+            font-size: 1.1rem;
+            color: var(--gray-800);
+            margin: 25px 0 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: var(--gray-700);
+        }
+        
+        ul, ol {
+            margin: 15px 0 15px 25px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            color: var(--gray-700);
+        }
+        
+        /* Info Boxes */
+        .info-box {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid;
+        }
+        
+        .info-box-primary {
+            background: #eef2ff;
+            border-color: var(--primary);
+        }
+        
+        .info-box-success {
+            background: #e6fffa;
+            border-color: var(--success);
+        }
+        
+        .info-box-warning {
+            background: #fff5f3;
+            border-color: var(--warning);
+        }
+        
+        .info-box-danger {
+            background: #fff0f3;
+            border-color: var(--danger);
+        }
+        
+        .info-box-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Code Blocks */
+        .code-block {
+            background: var(--gray-800);
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 20px 0;
+        }
+        
+        .code-block code {
+            color: #f8f8f2;
+        }
+        
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .data-table th {
+            background: var(--gray-100);
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .data-table tr:hover {
+            background: var(--gray-50);
+        }
+        
+        /* Steps */
+        .step-list {
+            counter-reset: step;
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+        
+        .step-list li {
+            position: relative;
+            padding-left: 50px;
+            margin-bottom: 20px;
+        }
+        
+        .step-list li::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: var(--gray-100);
+            border-radius: 8px;
+            padding: 25px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card h5 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            margin: 0;
+        }
+        
+        /* Image Placeholder */
+        .image-placeholder {
+            background: var(--gray-200);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            color: var(--gray-500);
+            margin: 20px 0;
+            border: 2px dashed var(--gray-400);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .mobile-toggle {
+                display: block;
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 1001;
+                background: var(--primary);
+                color: var(--white);
+                border: none;
+                padding: 12px 20px;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+        }
+        
+        @media (min-width: 993px) {
+            .mobile-toggle {
+                display: none;
+            }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-400);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-500);
+        }
+        
+        /* Search */
+        .search-box {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-primary {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+        
+        .badge-success {
+            background: #e6fffa;
+            color: #0ca678;
+        }
+        
+        .badge-warning {
+            background: #fff5f3;
+            color: var(--warning);
+        }
+        
+        .badge-danger {
+            background: #fff0f3;
+            color: var(--danger);
+        }
+        
+        /* Plan Comparison */
+        .plan-card {
+            background: var(--white);
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .plan-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(94, 114, 228, 0.15);
+        }
+        
+        .plan-card.popular {
+            border-color: var(--primary);
+            position: relative;
+        }
+        
+        .plan-card.popular::before {
+            content: 'POPULAR';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 10px;
+        }
+        
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .plan-price span {
+            font-size: 1rem;
+            color: var(--gray-500);
+            font-weight: 400;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--gray-200);
+            margin-top: 40px;
+        }
+        
+        /* Highlight */
+        .highlight {
+            background: #fff9e6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .keyboard-shortcut {
+            background: var(--gray-800);
+            color: var(--white);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰ Menú</button>
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>WhatsJet SaaS</h1>
+            <p>Manual de Usuario</p>
+        </div>
+        
+        <div class="role-selector">
+            <label>Seleccionar Perfil:</label>
+            <div class="role-buttons">
+                <button class="role-btn active" onclick="showRole('vendor')">VENDOR</button>
+                <button class="role-btn" onclick="showRole('admin')">ADMIN</button>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <!-- Vendor Navigation -->
+            <div id="vendor-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Introducción</div>
+                    <a class="nav-item active" onclick="showSection('vendor', 'introduccion')">
+                        <span class="icon">📖</span> Introducción
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'registro')">
+                        <span class="icon">📝</span> Registro e Inicio de Sesión
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Configuración</div>
+                    <a class="nav-item" onclick="showSection('vendor', 'perfil')">
+                        <span class="icon">🏢</span> Perfil del Negocio
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'whatsapp-api')">
+                        <span class="icon">📱</span> WhatsApp Cloud API
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'webhook')">
+                        <span class="icon">🔗</span> Webhook
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'ai-bot')">
+                        <span class="icon">🤖</span> AI Bot Configuration
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Gestión</div>
+                    <a class="nav-item" onclick="showSection('vendor', 'contactos')">
+                        <span class="icon">👥</span> Gestión de Contactos
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'mensajes')">
+                        <span class="icon">💬</span> Envío de Mensajes
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'bots')">
+                        <span class="icon">⚡</span> Bots y Respuestas Auto
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'campanas')">
+                        <span class="icon">📢</span> Gestión de Campañas
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'timing')">
+                        <span class="icon">⏰</span> Restricciones Horarias
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'idiomas')">
+                        <span class="icon">🌐</span> Idiomas y Traducciones
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'usuarios')">
+                        <span class="icon">👤</span> Usuarios del Vendor
+                    </a>
+                    <a class="nav-item" onclick="showSection('vendor', 'api')">
+                        <span class="icon">🔌</span> API Access
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Admin Navigation -->
+            <div id="admin-nav" style="display: none;">
+                <div class="nav-section">
+                    <div class="nav-section-title">Introducción</div>
+                    <a class="nav-item active" onclick="showSection('admin', 'admin-introduccion')">
+                        <span class="icon">📖</span> Introducción Admin
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Gestión</div>
+                    <a class="nav-item" onclick="showSection('admin', 'vendors')">
+                        <span class="icon">🏢</span> Gestión de Vendors
+                    </a>
+                    <a class="nav-item" onclick="showSection('admin', 'planes')">
+                        <span class="icon">💰</span> Planes de Suscripción
+                    </a>
+                    <a class="nav-item" onclick="showSection('admin', 'pagos')">
+                        <span class="icon">💳</span> Gestión de Pagos
+                    </a>
+                    <a class="nav-item" onclick="showSection('admin', 'configuracion')">
+                        <span class="icon">⚙️</span> Configuración Global
+                    </a>
+                    <a class="nav-item" onclick="showSection('admin', 'monitoreo')">
+                        <span class="icon">📊</span> Monitoreo del Sistema
+                    </a>
+                    <a class="nav-item" onclick="showSection('admin', 'admin-users')">
+                        <span class="icon">👥</span> Usuarios Admin
+                    </a>
+                    <a class="nav-item" onclick="showSection('admin', 'reportes')">
+                        <span class="icon">📈</span> Reportes y Analytics
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Vendor Sections -->
+        
+        <!-- Introducción -->
+        <section id="vendor-introduccion" class="content-section active">
+            <div class="section-header">
+                <h2>📖 Introducción a WhatsJet SaaS</h2>
+                <p>Bienvenido a WhatsJet SaaS, la plataforma completa para gestionar tu negocio con WhatsApp Business</p>
+            </div>
+            
+            <div class="info-box info-box-primary">
+                <div class="info-box-title">💡 ¿Qué es WhatsJet SaaS?</div>
+                <p>WhatsJet SaaS es una solución empresarial que te permite gestionar múltiples aspectos de tu comunicación por WhatsApp Business, incluyendo:</p>
+                <ul>
+                    <li>Envío de mensajes masivos y campañas</li>
+                    <li>Automatización con bots y respuestas inteligentes</li>
+                    <li>Gestión de contactos y segmentos</li>
+                    <li>Integración con WhatsApp Cloud API</li>
+                    <li>Soporte para AI Bots (OpenAI y Flowise)</li>
+                    <li>Plantillas de mensajes certificadas</li>
+                </ul>
+            </div>
+            
+            <h3>Características Principales</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>📱 WhatsApp Cloud API</h5>
+                    <p>Integración nativa con la API oficial de WhatsApp Business para envío y recepción de mensajes.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🤖 AI Chat Bot</h5>
+                    <p>Configuración de bots inteligentes usando OpenAI o FlowiseAI para respuestas automatizadas.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>📢 Campañas</h5>
+                    <p>Creación y gestión de campañas de marketing masivo con programación y seguimiento.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>👥 Contactos</h5>
+                    <p>Gestión completa de contactos con importación/exportación y grupos personalizados.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>⚡ Automatización</h5>
+                    <p>Respuestas automáticas basadas en palabras clave y flujos de conversación.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>📊 Analytics</h5>
+                    <p>Reportes detallados del rendimiento de campañas y conversaciones.</p>
+                </div>
+            </div>
+            
+            <h3>Estructura de la Plataforma</h3>
+            <p>WhatsJet SaaS opera con dos roles principales:</p>
+            <ul>
+                <li><strong>VENDOR (Cliente):</strong> Usuario final que gestiona su negocio con WhatsApp Business</li>
+                <li><strong>SUPER ADMIN:</strong> Administrador del sistema que gestiona múltiples vendors y la plataforma</li>
+            </ul>
+            
+            <div class="info-box info-box-success">
+                <div class="info-box-title">🚀 Comenzando</div>
+                <p>Sigue las secciones de este manual en orden para configurar tu cuenta y aprovechar al máximo todas las funcionalidades de WhatsJet SaaS.</p>
+            </div>
+        </section>
+        
+        <!-- Registro e Inicio de Sesión -->
+        <section id="vendor-registro" class="content-section">
+            <div class="section-header">
+                <h2>📝 Registro y Primer Inicio de Sesión</h2>
+                <p>Guía completa para crear tu cuenta y acceder al sistema</p>
+            </div>
+            
+            <h3>Proceso de Registro</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Acceder a la página de registro</strong>
+                    <p>Desde la página principal, haz clic en "Registrarse" o "Crear Cuenta"</p>
+                </li>
+                <li>
+                    <strong>Completar el formulario de registro</strong>
+                    <p>Deberás proporcionar:</p>
+                    <ul>
+                        <li>Nombre del negocio (Vendor Title)</li>
+                        <li>Nombre de usuario (único)</li>
+                        <li>Nombre y apellido</li>
+                        <li>Número de móvil (con código de país, sin + ni 0)</li>
+                        <li>Correo electrónico</li>
+                        <li>Contraseña segura</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Verificación de correo</strong>
+                    <p>Recibirás un correo electrónico con un enlace de verificación. Haz clic en él para activar tu cuenta.</p>
+                </li>
+                <li>
+                    <strong>Acceso al dashboard</strong>
+                    <p>Una vez verificado, podrás iniciar sesión con tus credenciales.</p>
+                </li>
+            </ol>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Requisitos del Número de Teléfono</div>
+                <p>El número de móvil debe cumplir con:</p>
+                <ul>
+                    <li>Incluir código de país (ej: 52 para México, 34 para España)</li>
+                    <li>Sin el símbolo + ni el 0 inicial</li>
+                    <li>Mínimo 9 dígitos</li>
+                    <li>Debe ser un número de WhatsApp válido</li>
+                </ul>
+            </div>
+            
+            <h3>Inicio de Sesión</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Acceder a la página de login</strong>
+                    <p>Ve a la URL de tu instancia de WhatsJet SaaS</p>
+                </li>
+                <li>
+                    <strong>Ingresar credenciales</strong>
+                    <p>Introduce tu correo electrónico o nombre de usuario y contraseña</p>
+                </li>
+                <li>
+                    <strong>Dashboard principal</strong>
+                    <p>Após iniciar sesión, serás redirigido al dashboard según tu rol:</p>
+                    <ul>
+                        <li><strong>Vendor:</strong> /vendor-console (Gestión del negocio)</li>
+                        <li><strong>Admin:</strong> /central-console (Administración del sistema)</li>
+                    </ul>
+                </li>
+            </ol>
+            
+            <h3>Recuperación de Contraseña</h3>
+            <p>Si olvidaste tu contraseña:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Solicitar recuperación</strong>
+                    <p>Haz clic en "¿Olvidaste tu contraseña?" en la página de login</p>
+                </li>
+                <li>
+                    <strong>Ingresar correo electrónico</strong>
+                    <p>Proporciona el correo asociado a tu cuenta</p>
+                </li>
+                <li>
+                    <strong>Restablecer contraseña</strong>
+                    <p>Revisa tu correo y sigue el enlace para crear una nueva contraseña</p>
+                </li>
+            </ol>
+            
+            <div class="info-box info-box-primary">
+                <div class="info-box-title">🔐 Seguridad de la Cuenta</div>
+                <ul>
+                    <li>Usa una contraseña de al menos 8 caracteres</li>
+                    <li>Combina letras mayúsculas, minúsculas, números y símbolos</li>
+                    <li>No compartas tus credenciales con terceros</li>
+                    <li>Considera usar un gestor de contraseñas</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Perfil del Negocio -->
+        <section id="vendor-perfil" class="content-section">
+            <div class="section-header">
+                <h2>🏢 Configuración del Perfil del Negocio</h2>
+                <p>Gestiona la información básica de tu negocio</p>
+            </div>
+            
+            <h3>Acceso a la Configuración</h3>
+            <p>Para acceder a la configuración del perfil:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Navegar a Configuración</strong>
+                    <p>En el menú lateral, ve a <strong>Settings > General</strong> o haz clic en tu perfil</p>
+                </li>
+                <li>
+                    <strong>Editar información</strong>
+                    <p>Completa o actualiza los campos disponibles</p>
+                </li>
+                <li>
+                    <strong>Guardar cambios</strong>
+                    <p>Haz clic en "Save" para aplicar los cambios</p>
+                </li>
+            </ol>
+            
+            <h3>Campos de Configuración</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Campo</th>
+                        <th>Descripción</th>
+                        <th>Requerido</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Business Name</strong></td>
+                        <td>Nombre oficial de tu negocio</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vendor Slug</strong></td>
+                        <td>Identificador único en la URL (generado automáticamente)</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Contact Email</strong></td>
+                        <td>Correo de contacto para clientes</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Contact Phone</strong></td>
+                        <td>Número de teléfono de contacto</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Address</strong></td>
+                        <td>Dirección física del negocio</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Postal Code</strong></td>
+                        <td>Código postal</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>City</strong></td>
+                        <td>Ciudad</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>State</strong></td>
+                        <td>Estado/Provincia</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Country</strong></td>
+                        <td>País (seleccionar de la lista)</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Default Language</strong></td>
+                        <td>Idioma predeterminado del sistema</td>
+                        <td><span class="badge badge-primary">No</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Timezone</strong></td>
+                        <td>Zona horaria para restricciones de bots</td>
+                        <td><span class="badge badge-danger">Sí</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box info-box-success">
+                <div class="info-box-title">💡 Consejos</div>
+                <ul>
+                    <li>La información de contacto se muestra en los mensajes de WhatsApp Business</li>
+                    <li>La zona horaria afecta las restricciones horarias de los bots</li>
+                    <li>Puedes cambiar el idioma desde el selector en el header</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- WhatsApp Cloud API -->
+        <section id="vendor-whatsapp-api" class="content-section">
+            <div class="section-header">
+                <h2>📱 Configuración de WhatsApp Cloud API</h2>
+                <p>Conecta tu cuenta de WhatsApp Business con la plataforma</p>
+            </div>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Requisitos Previos</div>
+                <p>Antes de configurar WhatsApp Cloud API, necesitas:</p>
+                <ul>
+                    <li>Una cuenta de desarrollador de Facebook (developers.facebook.com)</li>
+                    <li>Una aplicación de Facebook con productos WhatsApp</li>
+                    <li>Una cuenta de WhatsApp Business verificada</li>
+                </ul>
+            </div>
+            
+            <h3>Métodos de Configuración</h3>
+            <p>WhatsJet SaaS ofrece dos métodos para conectar WhatsApp:</p>
+            
+            <h4>Método 1: Embedded Signup (Recomendado)</h4>
+            <p>Este método simplifica la configuración conectando directamente con Meta:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Acceder a configuración de WhatsApp</strong>
+                    <p>Ve a <strong>Settings > WhatsApp Cloud API Setup</strong></p>
+                </li>
+                <li>
+                    <strong>Iniciar proceso</strong>
+                    <p>Haz clic en "Connect WhatsApp with Facebook"</p>
+                </li>
+                <li>
+                    <strong>Autenticación</strong>
+                    <p>Inicia sesión con tu cuenta de Facebook y autoriza la conexión</p>
+                </li>
+                <li>
+                    <strong>Configuración automática</strong>
+                    <p>El sistema configurará automáticamente App ID, App Secret, Access Token y Business Account ID</p>
+                </li>
+            </ol>
+            
+            <h4>Método 2: Configuración Manual</h4>
+            <p>Para usuarios que prefieren configuración manual:</p>
+            
+            <h3>Configuración Manual Paso a Paso</h3>
+            
+            <h4>1. Crear Aplicación Facebook</h4>
+            <ol class="step-list">
+                <li>
+                    <strong>Acceder a Facebook Developers</strong>
+                    <p>Ve a <a href="https://developers.facebook.com/apps/" target="_blank">https://developers.facebook.com/apps/</a></p>
+                </li>
+                <li>
+                    <strong>Crear App</strong>
+                    <p>Crea una nueva aplicación y selecciona "Business" como tipo</p>
+                </li>
+                <li>
+                    <strong>Añadir producto WhatsApp</strong>
+                    <p>En el dashboard de la app, añade el producto WhatsApp</p>
+                </li>
+            </ol>
+            
+            <h4>2. Configurar Facebook App</h4>
+            <p>En la sección de configuración, encontrarás:</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Campo</th>
+                        <th>Descripción</th>
+                        <th>Dónde encontrarlo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Facebook App ID</strong></td>
+                        <td>Identificador único de tu aplicación</td>
+                        <td>App Settings > Basic</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Facebook App Secret</strong></td>
+                        <td>Clave secreta para autenticación</td>
+                        <td>App Settings > Basic > Show</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h4>3. Obtener Access Token</h4>
+            <ol class="step-list">
+                <li>
+                    <strong>En WhatsApp > API Setup</strong>
+                    <p>Encuentra la sección de Temporary Access Token</p>
+                </li>
+                <li>
+                    <strong>Generar token</strong>
+                    <p>Copia el token temporal o crea uno permanente</p>
+                </li>
+                <li>
+                    <div class="info-box info-box-warning">
+                        <div class="info-box-title">💡 Recomendación</div>
+                        <p>Los tokens temporales expiran en 24 horas. Se recomienda crear un token permanente para uso en producción.</p>
+                    </div>
+                </li>
+            </ol>
+            
+            <h4>4. Obtener WhatsApp Business Account ID</h4>
+            <p>El Business Account ID se encuentra en:</p>
+            <ul>
+                <li>WhatsApp > API Setup > Business Account</li>
+                <li>O en Business Manager: Accounts > WhatsApp Business Accounts</li>
+            </ul>
+            
+            <h4>5. Configurar en WhatsJet SaaS</h4>
+            <p>En <strong>Settings > WhatsApp Cloud API Setup</strong>:</p>
+            <div class="code-block">
+                <code>
+Facebook App ID: [Tu App ID]<br>
+Facebook App Secret: [Tu App Secret]<br>
+WhatsApp Access Token: [Tu Token]<br>
+WhatsApp Business Account ID: [Tu Business Account ID]
+                </code>
+            </div>
+            
+            <h4>6. Seleccionar Número de Teléfono</h4>
+            <p>Una vez configurado, selecciona tu número de WhatsApp:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Sincronizar números</strong>
+                    <p>El sistema mostrará los números asociados a tu cuenta</p>
+                </li>
+                <li>
+                    <strong>Seleccionar número</strong>
+                    <p>Elige el número que usarás para enviar/recibir mensajes</p>
+                </li>
+            </ol>
+            
+            <h3>Configurar Número de Prueba</h3>
+            <p>Para probar el envío de mensajes:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Agregar número de prueba</strong>
+                    <p>En la sección "Test Contact for Campaign", ingresa un número de prueba</p>
+                </li>
+                <li>
+                    <strong>Formato</strong>
+                    <p>Con código de país, sin + ni 0 (ej: 5215512345678)</p>
+                </li>
+            </ol>
+            
+            <div class="info-box info-box-success">
+                <div class="info-box-title">✅ Verificación de Configuración</div>
+                <p>Después de configurar, el sistema verificará:</p>
+                <ul>
+                    <li>Estado del Webhook (conectado/verificado)</li>
+                    <li>Números de teléfono asociados</li>
+                    <li>Estado de salud de la cuenta WhatsApp</li>
+                    <li>Calidad de los números (Green/Yellow/Red)</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Webhook -->
+        <section id="vendor-webhook" class="content-section">
+            <div class="section-header">
+                <h2>🔗 Configuración de Webhook</h2>
+                <p>Recibe eventos y mensajes en tiempo real de WhatsApp</p>
+            </div>
+            
+            <h3>¿Qué es el Webhook?</h3>
+            <p>El Webhook es un mecanismo que permite a WhatsApp enviar notificaciones a WhatsJet SaaS cuando ocurren eventos, como:</p>
+            <ul>
+                <li>Nuevos mensajes entrantes</li>
+                <li>Entrega de mensajes</li>
+                <li>Lectura de mensajes</li>
+                <li>Cambios de estado</li>
+            </ul>
+            
+            <h3>Configuración del Webhook</h3>
+            
+            <h4>1. Verificar Webhook</h4>
+            <p>El sistema verifica automáticamente el webhook cuando se configuran las credenciales de WhatsApp.</p>
+            
+            <h4>2. Reconectar Webhook (si es necesario)</h4>
+            <ol class="step-list">
+                <li>
+                    <strong>Acceder a configuración</strong>
+                    <p>Ve a <strong>Settings > WhatsApp Cloud API Setup</strong></p>
+                </li>
+                <li>
+                    <strong>Verificar estado</strong>
+                    <p>Busca el indicador de estado del Webhook</p>
+                </li>
+                <li>
+                    <strong>Reconectar si es necesario</strong>
+                    <p>Haz clic en "Connect Webhook" para reconfigurar</p>
+                </li>
+            </ol>
+            
+            <h3>Webhook Personalizado</h3>
+            <p>Puedes configurar un webhook para recibir eventos en tu propio servidor:</p>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Opción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Enable Vendor Webhook</strong></td>
+                        <td>Activa el reenvío de eventos a tu servidor</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Webhook Endpoint</strong></td>
+                        <td>URL de tu servidor receptor (debe ser HTTPS)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box info-box-primary">
+                <div class="info-box-title">🔒 Seguridad del Webhook</div>
+                <p>Tu endpoint de webhook debe:</p>
+                <ul>
+                    <li>Acceptar solicitudes POST</li>
+                    <li>Verificar el token de verificación (verify_token)</li>
+                    <li>Procesar mensajes JSON de WhatsApp</li>
+                    <li>Responder con código 200 OK</li>
+                </ul>
+            </div>
+            
+            <h3>Eventos del Webhook</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Evento</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>messages</strong></td>
+                        <td>Nuevo mensaje entrante</td>
+                    </tr>
+                    <tr>
+                        <td><strong>message_status</strong></td>
+                        <td>Cambio de estado (enviado, entregado, leído)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>contacts</strong></td>
+                        <td>Actualización de contactos</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Desconectar Webhook</h3>
+            <p>Si necesitas desconectar:</p>
+            <ol class="step-list">
+                <li>Ve a Settings > WhatsApp Cloud API Setup</li>
+                <li>Busca la sección de Webhook</li>
+                <li>Haz clic en "Disconnect Webhook"</li>
+            </ol>
+        </section>
+        
+        <!-- AI Bot -->
+        <section id="vendor-ai-bot" class="content-section">
+            <div class="section-header">
+                <h2>🤖 Configuración de AI Bot</h2>
+                <p>Implementa chatbots inteligentes usando OpenAI o FlowiseAI</p>
+            </div>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Nota Importante</div>
+                <p>Esta funcionalidad está limitada según tu plan de suscripción. Plan Free no incluye AI Chat Bot.</p>
+            </div>
+            
+            <h3>Proveedores de AI Soportados</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>🔵 OpenAI</h5>
+                    <p>Usa GPT-4 y otros modelos de OpenAI para crear asistentes virtuales personalizados.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🟣 FlowiseAI</h5>
+                    <p>Plataforma de código abierto para crear flujos de conversación con IA.</p>
+                </div>
+            </div>
+            
+            <h3>Configuración de OpenAI</h3>
+            
+            <h4>1. Requisitos Previos</h4>
+            <ul>
+                <li>Cuenta en OpenAI (platform.openai.com)</li>
+                <li>API Key válida</li>
+                <li>Opcional: Organization ID</li>
+            </ul>
+            
+            <h4>2. Configuración en WhatsJet SaaS</h4>
+            <p>Ve a <strong>Settings > AI Chat Bot Setup</strong></p>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Campo</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Enable OpenAI Chat Bot</strong></td>
+                        <td>Activa/desactiva el bot de OpenAI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OpenAI Key</strong></td>
+                        <td>Tu API key de OpenAI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OpenAI Organization ID</strong></td>
+                        <td>ID de tu organización (opcional)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OpenAI Model</strong></td>
+                        <td>Modelo a usar (ej: gpt-4o-mini, gpt-4)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AI Bot Name</strong></td>
+                        <td>Nombre identificador del bot</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Use existing chat history as context</strong></td>
+                        <td>Usa el historial dechat como contexto</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h4>3. Configuración de Datos de Entrada</h4>
+            
+            <h5>Opción A: Texto Directo</h5>
+            <p>Ingresa el texto de entrenamiento directamente:</p>
+            <ul>
+                <li><strong>Input Data for Answers:</strong> Información que el bot debe conocer</li>
+                <li><strong>Max tokens per request:</strong> Límite de tokens por respuesta (default: 300)</li>
+            </ul>
+            
+            <h5>Opción B: OpenAI Assistant</h5>
+            <p>Usa un asistente pre-configurado:</p>
+            <ul>
+                <li><strong>OpenAI Assistant ID:</strong> ID de tu asistente en OpenAI</li>
+            </ul>
+            
+            <h3>Configuración de FlowiseAI</h3>
+            
+            <h4>1. Requisitos Previos</h4>
+            <ul>
+                <li>Instancia de FlowiseAI funcionando</li>
+                <li>URL del endpoint del chat bot</li>
+                <li>Token de autorización (si aplica)</li>
+            </ul>
+            
+            <h4>2. Configuración</h4>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Campo</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Enable FlowiseAI Chat Bot</strong></td>
+                        <td>Activa/desactiva FlowiseAI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Your Flowise Bot URL</strong></td>
+                        <td>URL del endpoint CURL de Flowise</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Authorization Bearer Token</strong></td>
+                        <td>Token si tu bot requiere autorización</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Mensaje de Error Personalizado</h3>
+            <p>Configura el mensaje que se envía cuando el AI Bot falla:</p>
+            <div class="code-block">
+                <code>Mensaje por defecto: "Sorry but something went wrong while processing your request by our AI."</code>
+            </div>
+            
+            <h3>Configuración General de AI</h3>
+            
+            <h4>Habilitar AI Bot para Nuevos Contactos</h4>
+            <p>Activa esta opción para que todos los contactos nuevos tengan el AI Bot habilitado automáticamente.</p>
+            
+            <div class="info-box info-box-success">
+                <div class="info-box-title">💡 Activación por Contacto</div>
+                <p>Puedes habilitar/deshabilitar el AI Bot para cada contacto individualmente en la gestión de contactos.</p>
+            </div>
+        </section>
+        
+        <!-- Contactos -->
+        <section id="vendor-contactos" class="content-section">
+            <div class="section-header">
+                <h2>👥 Gestión de Contactos</h2>
+                <p>Administra tu lista de contactos y grupos</p>
+            </div>
+            
+            <h3>Acceso a Contactos</h3>
+            <p>Navega a <strong>Contacts > List</strong> para ver todos tus contactos.</p>
+            
+            <h3>Agregar Nuevo Contacto</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir formulario</strong>
+                    <p>Haz clic en "Create New Contact"</p>
+                </li>
+                <li>
+                    <strong>Completar información</strong>
+                    <p>Los campos obligatorios son:</p>
+                    <ul>
+                        <li>First Name / Last Name</li>
+                        <li>Country (seleccionar)</li>
+                        <li>Mobile Number (con código de país)</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Campos opcionales</strong>
+                    <ul>
+                        <li>Language Code (ej: es, en)</li>
+                        <li>Email</li>
+                        <li>Groups (seleccionar grupos existentes)</li>
+                        <li>Opt out Marketing Messages</li>
+                        <li>Enable AI Bot</li>
+                        <li>Enable Reply Bot</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Campos personalizados</strong>
+                    <p>Si has configurado campos personalizados, aparecerán aquí.</p>
+                </li>
+                <li>
+                    <strong>Guardar</strong>
+                    <p>Haz clic en "Submit" para crear el contacto</p>
+                </li>
+            </ol>
+            
+            <h3>Importación de Contactos</h3>
+            <p>Puedes importar contactos desde un archivo CSV:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Descargar plantilla</strong>
+                    <p>Ve a "Download Contacts" > "Download CSV Blank Template"</p>
+                </li>
+                <li>
+                    <strong>Llenar el CSV</strong>
+                    <p>Sigue las convenciones del archivo</p>
+                    <ul>
+                        <li>Mobile Number: con código de país, sin + ni 0</li>
+                        <li>Groups: nombres separados por coma</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Subir archivo</strong>
+                    <p>Usa "Upload Contacts" y selecciona tu CSV</p>
+                </li>
+            </ol>
+            
+            <h3>Exportación de Contactos</h3>
+            <p>Exporta tu lista de contactos:</p>
+            <ul>
+                <li><strong>Con datos:</strong> Exporta toda la información</li>
+                <li><strong>Plantilla en blanco:</strong> Solo headers para actualización</li>
+            </ul>
+            
+            <h3>Gestión de Grupos</h3>
+            <p>Los grupos te permiten organizar contactos:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Crear grupo</strong>
+                    <p>Ve a <strong>Contacts > Contact Groups</strong></p>
+                </li>
+                <li>
+                    <strong>Definir nombre y descripción</strong>
+                </li>
+                <li>
+                    <strong>Asignar contactos</strong>
+                    <p>Al crear/editar contactos, selecciona los grupos</p>
+                </li>
+            </ol>
+            
+            <h3>Acciones en Masa</h3>
+            <p>Selecciona múltiples contactos para:</p>
+            <ul>
+                <li>Eliminar contactos seleccionados</li>
+                <li>Asignar grupos a seleccionados</li>
+                <li>Asignar miembro del equipo</li>
+            </ul>
+            
+            <h3>Acciones por Contacto</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Acción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Details</td>
+                        <td>Ver información detallada del contacto</td>
+                    </tr>
+                    <tr>
+                        <td>Edit</td>
+                        <td>Modificar datos del contacto</td>
+                    </tr>
+                    <tr>
+                        <td>Send Template Message</td>
+                        <td>Enviar mensaje de plantilla</td>
+                    </tr>
+                    <tr>
+                        <td>Chat</td>
+                        <td>Abrir conversación</td>
+                    </tr>
+                    <tr>
+                        <td>Delete</td>
+                        <td>Eliminar contacto</td>
+                    </tr>
+                    <tr>
+                        <td>Remove</td>
+                        <td>Eliminar de grupo actual</td>
+                    </tr>
+                    <tr>
+                        <td>Assign</td>
+                        <td>Asignar a miembro del equipo</td>
+                    </tr>
+                    <tr>
+                        <td>Block/Unblock</td>
+                        <td>Bloquear/desbloquear en WhatsApp</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Eliminar Todos los Contactos</h3>
+            <div class="info-box info-box-danger">
+                <div class="info-box-title">⚠️ Peligro</div>
+                <p>Esta acción es irreversible. Todos los contactos serán eliminados permanentemente.</p>
+            </div>
+        </section>
+        
+        <!-- Envío de Mensajes -->
+        <section id="vendor-mensajes" class="content-section">
+            <div class="section-header">
+                <h2>💬 Envío de Mensajes</h2>
+                <p>Envía mensajes individuales y conversaciones</p>
+            </div>
+            
+            <h3>Tipos de Mensajes</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>💬 Chat Messages</h5>
+                    <p>Mensajes de texto en conversaciones 24h después del último mensaje del cliente.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>📋 Template Messages</h5>
+                    <p>Mensajes de plantilla aprobados por WhatsApp para iniciar conversaciones.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>📎 Media Messages</h5>
+                    <p>Envío de imágenes, documentos, audio y video.</p>
+                </div>
+            </div>
+            
+            <h3>Enviar Mensaje de Chat</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir chat</strong>
+                    <p>Ve a <strong>WhatsApp > Contact Chat</strong> o haz clic en "Chat" desde un contacto</p>
+                </li>
+                <li>
+                    <strong>Escribir mensaje</strong>
+                    <p>Usa el campo de texto para escribir</p>
+                </li>
+                <li>
+                    <strong>Enviar</strong>
+                    <p>Presiona Enter o haz clic en enviar</p>
+                </li>
+            </ol>
+            
+            <h3>Enviar Mensaje de Plantilla</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Seleccionar plantilla</strong>
+                    <p>Ve a <strong>WhatsApp > Templates</strong></p>
+                </li>
+                <li>
+                    <strong>Crear/Verificar plantilla</strong>
+                    <p>Las plantillas deben estar aprobadas por WhatsApp</p>
+                </li>
+                <li>
+                    <strong>Enviar a contacto</strong>
+                    <p>Desde el contacto, haz clic en "Send Template Message"</p>
+                </li>
+            </ol>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Restricción de 24 Horas</div>
+                <p>Solo puedes enviar mensajes de chat dentro de las 24 horas posteriores al último mensaje del cliente. Fuera de ese período, debes usar plantillas.</p>
+            </div>
+            
+            <h3>Enviar Mensaje con Media</h3>
+            <p>En una conversación de chat:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir preparación de media</strong>
+                    <p>Haz clic en el icono de adjuntar o "Prepare Send Media"</p>
+                </li>
+                <li>
+                    <strong>Seleccionar tipo de media</strong>
+                    <p>Imagen, documento, audio, video, etc.</p>
+                </li>
+                <li>
+                    <strong>Subir archivo</strong>
+                    <p>Sube el archivo desde tu dispositivo</p>
+                </li>
+                <li>
+                    <strong>Enviar</strong>
+                    <p>Envía el mensaje con el media adjuntado</p>
+                </li>
+            </ol>
+            
+            <h3>Registro de Mensajes</h3>
+            <p>Accede al historial de mensajes:</p>
+            <ul>
+                <li>Ve a <strong>WhatsApp > Message Log</strong></li>
+                <li>Filtrar por tipo de mensaje (entrante/saliente)</li>
+                <li>Filtrar por fecha</li>
+            </ul>
+            
+            <h3>Funciones del Chat</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Función</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Assign User</td>
+                        <td>Asignar conversación a un miembro del equipo</td>
+                    </tr>
+                    <tr>
+                        <td>Assign Labels</td>
+                        <td>Agregar etiquetas al contacto</td>
+                    </tr>
+                    <tr>
+                        <td>Update Notes</td>
+                        <td>Agregar notas internas sobre el contacto</td>
+                    </tr>
+                    <tr>
+                        <td>Clear History</td>
+                        <td>Borrar historial de chat</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Bots y Respuestas -->
+        <section id="vendor-bots" class="content-section">
+            <div class="section-header">
+                <h2>⚡ Bots y Respuestas Automáticas</h2>
+                <p>Configura automatizaciones para responder a tus contactos</p>
+            </div>
+            
+            <h3>Tipos de Bots Disponibles</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>📝 Bot Replies</h5>
+                    <p>Respuestas automáticas basadas en palabras clave específicas.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🔀 Bot Flows</h5>
+                    <p>Flujos de conversación con múltiples pasos y decisiones.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🤖 AI Chat Bot</h5>
+                    <p>Chatbot inteligente usando OpenAI o FlowiseAI.</p>
+                </div>
+            </div>
+            
+            <h3>Configurar Bot Replies</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Acceder a configuración</strong>
+                    <p>Ve a <strong>Bot Replies > List</strong></p>
+                </li>
+                <li>
+                    <strong>Crear nuevo bot</strong>
+                    <p>Haz clic en "Add New"</p>
+                </li>
+                <li>
+                    <strong>Definir configuración</strong>
+                    <ul>
+                        <li><strong>Title:</strong> Nombre del bot</li>
+                        <li><strong>Message Trigger Type:</strong> Tipo de activación</li>
+                        <li><strong>Trigger Keyword:</strong> Palabra clave para activar</li>
+                        <li><strong>Reply Message:</strong> Respuesta a enviar</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Guardar</strong>
+                    <p>El bot estará activo inmediatamente</p>
+                </li>
+            </ol>
+            
+            <h3>Configurar Bot Flows</h3>
+            <p>Los flujos permiten crear conversaciones más complejas:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Crear flujo</strong>
+                    <p>Ve a <strong>Bot Replies > Bot Flows</strong></p>
+                </li>
+                <li>
+                    <strong>Abrir constructor</strong>
+                    <p>Haz clic en "Flow Builder" para tu flujo</p>
+                </li>
+                <li>
+                    <strong>Diseñar flujo</strong>
+                    <p>Arrastra y suelta nodos para crear la conversación</p>
+                </li>
+                <li>
+                    <strong>Publicar</strong>
+                    <p>Guarda y activa el flujo</p>
+                </li>
+            </ol>
+            
+            <h3>Quick Reply</h3>
+            <p>Envía respuestas rápidas pre-configuradas durante una conversación:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir chat</strong>
+                    <p>Ve a la conversación con un contacto</p>
+                </li>
+                <li>
+                    <strong>Usar quick reply</strong>
+                    <p>Haz clic en el botón de quick reply</p>
+                </li>
+                <li>
+                    <strong>Seleccionar respuesta</strong>
+                    <p>Elige la respuesta pre-configurada</p>
+                </li>
+            </ol>
+            
+            <h3>Orden de Ejecución de Bots</h3>
+            <p>Cuando un contacto envía un mensaje, los bots se ejecutan en este orden:</p>
+            <ol>
+                <li>Bot Replies (respuestas por palabra clave)</li>
+                <li>Bot Flows (flujos configurados)</li>
+                <li>AI Chat Bot (si está habilitado para el contacto)</li>
+            </ol>
+            
+            <div class="info-box info-box-primary">
+                <div class="info-box-title">💡 Activación Individual</div>
+                <p>Puedes habilitar/deshabilitar bots y AI Bot para cada contacto individualmente desde la gestión de contactos.</p>
+            </div>
+            
+            <h3>Duplicar Bots</h3>
+            <p>Para copiar un bot existente:</p>
+            <ol class="step-list">
+                <li>Ve a la lista de bots</li>
+                <li>Haz clic en "Duplicate" en el bot que deseas copiar</li>
+                <li>Modifica la copia según sea necesario</li>
+                <li>Guarda el nuevo bot</li>
+            </ol>
+        </section>
+        
+        <!-- Campañas -->
+        <section id="vendor-campanas" class="content-section">
+            <div class="section-header">
+                <h2>📢 Gestión de Campañas</h2>
+                <p>Crea y gestiona campañas de marketing masivo</p>
+            </div>
+            
+            <h3>Tipos de Campañas</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>📨 Campaign</h5>
+                    <p>Envío masivo de mensajes de plantilla a múltiples contactos.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>📊 Campaign Status</h5>
+                    <p>Seguimiento del progreso de campañas activas.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>📋 Logs</h5>
+                    <p>Historial de ejecución, cola y mensajes expirados.</p>
+                </div>
+            </div>
+            
+            <h3>Crear Nueva Campaña</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir creador</strong>
+                    <p>Ve a <strong>WhatsApp > Campaign > New</strong></p>
+                </li>
+                <li>
+                    <strong>Seleccionar plantilla</strong>
+                    <p>Elige una plantilla de WhatsApp aprobada</p>
+                </li>
+                <li>
+                    <strong>Seleccionar destinatarios</strong>
+                    <p>Elige por grupo o selecciona todos los contactos</p>
+                </li>
+                <li>
+                    <strong>Configurar programación</strong>
+                    <p>Establece fecha y hora de inicio</p>
+                </li>
+                <li>
+                    <strong>Revisar y crear</strong>
+                    <p>Confirma la configuración y crea la campaña</p>
+                </li>
+            </ol>
+            
+            <h3>Estados de Campaña</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Estado</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-primary">Pending</span></td>
+                        <td>Campaña programada, esperando fecha de inicio</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-warning">Processing</span></td>
+                        <td>Campaña en proceso de envío</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-success">Completed</span></td>
+                        <td>Todos los mensajes fueron enviados</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-danger">Paused</span></td>
+                        <td>Campaña pausada manualmente</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-danger">Expired</span></td>
+                        <td>Mensajes expirados (plantilla no válida)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Ver Logs de Campaña</h3>
+            <p>Accede a diferentes tipos de registros:</p>
+            <ul>
+                <li><strong>Queue Log:</strong> Mensajes en cola pendientes</li>
+                <li><strong>Executed Log:</strong> Mensajes enviados exitosamente</li>
+                <li><strong>Expired Log:</strong> Mensajes que no pudieron enviarse</li>
+            </ul>
+            
+            <h3>Acciones de Campaña</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Acción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Status</td>
+                        <td>Ver estado detallado de la campaña</td>
+                    </tr>
+                    <tr>
+                        <td>Archive</td>
+                        <td>Archivar campaña completada</td>
+                    </tr>
+                    <tr>
+                        <td>Unarchive</td>
+                        <td>Desarchivar campaña</td>
+                    </tr>
+                    <tr>
+                        <td>Requeue Failed</td>
+                        <td>Reenviar mensajes fallidos</td>
+                    </tr>
+                    <tr>
+                        <td>Delete</td>
+                        <td>Eliminar campaña</td>
+                    </tr>
+                    <tr>
+                        <td>Report</td>
+                        <td>Descargar reporte de ejecución</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Límites de Campañas</div>
+                <p>El número de campañas mensuales está limitado según tu plan de suscripción. Verifica tu plan actual.</p>
+            </div>
+        </section>
+        
+        <!-- Restricciones Horarias -->
+        <section id="vendor-timing" class="content-section">
+            <div class="section-header">
+                <h2>⏰ Restricciones Horarias</h2>
+                <p>Configura cuándo los bots pueden responder automáticamente</p>
+            </div>
+            
+            <h3>Configuración de Timing</h3>
+            <p>Ve a <strong>Settings > AI Chat Bot Setup > Bot Timing Settings</strong></p>
+            
+            <h3>Habilitar Restricciones</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Activar restricciones</strong>
+                    <p>Marca "Enable Bot Timing Restrictions"</p>
+                </li>
+                <li>
+                    <strong>Definir horario</strong>
+                    <ul>
+                        <li><strong>Daily Start Time:</strong> Hora de inicio (ej: 09:00)</li>
+                        <li><strong>Daily End Time:</strong> Hora de fin (ej: 18:00)</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Seleccionar zona horaria</strong>
+                    <p>Elige la zona horaria para el horario</p>
+                </li>
+                <li>
+                    <strong>Guardar</strong>
+                    <p>Las restricciones se aplicarán inmediatamente</p>
+                </li>
+            </ol>
+            
+            <h3>Seleccionar Bots para Restricciones</h3>
+            <p>Puedes elegir qué bots tendrán restricciones:</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Bot</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>AI Bots</strong></td>
+                        <td>OpenAI y FlowiseAI Chat Bots</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bot Replies</strong></td>
+                        <td>Respuestas por palabra clave</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bot Flows</strong></td>
+                        <td>Flujos de conversación</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quick Replies</strong></td>
+                        <td>Respuestas rápidas</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box info-box-success">
+                <div class="info-box-title">💡 Comportamiento</div>
+                <p>Fuera del horario configurado, los bots seleccionados NO responderán automáticamente. Sin embargo, los mensajes entrantes se guardarán y los bots responderán cuando el horario se reanude.</p>
+            </div>
+            
+            <h3>Ejemplo de Configuración</h3>
+            <div class="code-block">
+                <code>
+Enable Bot Timing Restrictions: ON<br>
+Daily Start Time: 09:00<br>
+Daily End Time: 18:00<br>
+Timezone: America/Mexico_City<br>
+<br>
+Restricciones aplicadas a:<br>
+- AI Bots: ON<br>
+- Bot Replies: ON<br>
+                </code>
+            </div>
+            
+            <p>Con esta configuración:</p>
+            <ul>
+                <li>Los bots responderán de 9:00 a 18:00 (hora de México)</li>
+                <li>Fuera de ese horario, no habrá respuestas automáticas</li>
+            </ul>
+        </section>
+        
+        <!-- Idiomas -->
+        <section id="vendor-idiomas" class="content-section">
+            <div class="section-header">
+                <h2>🌐 Idiomas y Traducciones</h2>
+                <p>Gestiona el idioma del sistema y las traducciones</p>
+            </div>
+            
+            <h3>Cambiar Idioma</h3>
+            <p>Para cambiar el idioma de la interfaz:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Selector de idioma</strong>
+                    <p>Usa el selector de idioma en el header del dashboard</p>
+                </li>
+                <li>
+                    <strong>Seleccionar idioma</strong>
+                    <p>Elige tu idioma preferido de la lista</p>
+                </li>
+            </ol>
+            
+            <h3>Idiomas Soportados</h3>
+            <p>WhatsJet SaaS incluye traducciones para múltiples idiomas. Los principales incluyen:</p>
+            <ul>
+                <li>English (en)</li>
+                <li>Español (es)</li>
+                <li>Português (pt)</li>
+                <li>Français (fr)</li>
+                <li>Deutsch (de)</li>
+                <li>Italiano (it)</li>
+                <li>Y más...</li>
+            </ul>
+            
+            <h3>Gestionar Traducciones (Admin)</h3>
+            <p>Para Super Admins, ve a <strong>Translations</strong>:</p>
+            <ul>
+                <li><strong>Languages:</strong> Gestionar idiomas disponibles</li>
+                <li><strong>Scan:</strong> Escanear archivos para nuevas traducciones</li>
+                <li><strong>Update:</strong> Actualizar traducciones existentes</li>
+                <li><strong>Export/Import:</strong> Exportar e importar archivos de traducción</li>
+                <li><strong>Auto Translate:</strong> Traducción automática usando servicios externos</li>
+            </ul>
+            
+            <h3>Traducciones de Plantillas WhatsApp</h3>
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Importante</div>
+                <p>Las plantillas de WhatsApp deben estar aprobadas por Meta en cada idioma que desees usar. Debes crear y aprobar las plantillas directamente en el portal de Meta.</p>
+            </div>
+            
+            <h3>Idioma del Contacto</h3>
+            <p>Cada contacto puede tener un código de idioma asignado:</p>
+            <ul>
+                <li>Se usa para enviar plantillas en el idioma correcto</li>
+                <li>Se configura al crear/editar el contacto</li>
+                <li>Es útil para segmentación por idioma</li>
+            </ul>
+        </section>
+        
+        <!-- Usuarios Vendor -->
+        <section id="vendor-usuarios" class="content-section">
+            <div class="section-header">
+                <h2>👤 Gestión de Usuarios del Vendor</h2>
+                <p>Administra los miembros del equipo y sus permisos</p>
+            </div>
+            
+            <h3>Tipos de Usuarios</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>👑 Vendor Admin</h5>
+                    <p>Usuario principal con acceso completo a todas las funcionalidades del vendor.</p>
+                </div>
+                <div class="feature-card">
+                    <h5>👥 Team Members/Agents</h5>
+                    <p>Usuarios con acceso limitado según permisos asignados.</p>
+                </div>
+            </div>
+            
+            <h3>Gestionar Usuarios</h3>
+            <p>Ve a <strong>Users > List</strong></p>
+            
+            <h3>Crear Nuevo Usuario</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir formulario</strong>
+                    <p>Haz clic en "Add New"</p>
+                </li>
+                <li>
+                    <strong>Completar información</strong>
+                    <ul>
+                        <li>Username (único)</li>
+                        <li>First Name / Last Name</li>
+                        <li>Email</li>
+                        <li>Mobile Number</li>
+                        <li>Password</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Asignar rol</strong>
+                    <p>Selecciona el rol del usuario (Admin, Agent, etc.)</p>
+                </li>
+                <li>
+                    <strong>Guardar</strong>
+                    <p>El usuario recibirá credenciales para acceder</p>
+                </li>
+            </ol>
+            
+            <h3>Límite de Usuarios</h3>
+            <p>El número de usuarios está limitado según tu plan:</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Límite de Usuarios</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Free</td>
+                        <td>0 (no disponible)</td>
+                    </tr>
+                    <tr>
+                        <td>Standard</td>
+                        <td>5 usuarios</td>
+                    </tr>
+                    <tr>
+                        <td>Premium</td>
+                        <td>10 usuarios</td>
+                    </tr>
+                    <tr>
+                        <td>Ultimate</td>
+                        <td>Ilimitado (-1)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Asignar Conversaciones</h3>
+            <p>Puedes asignar conversaciones de chat a usuarios específicos:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir chat</strong>
+                    <p>Ve a la conversación con un contacto</p>
+                </li>
+                <li>
+                    <strong>Asignar usuario</strong>
+                    <p>Haz clic en "Assign" y selecciona el usuario</p>
+                </li>
+            </ol>
+            
+            <h3>Iniciar Sesión como Usuario</h3>
+            <p>El Vendor Admin puede iniciar sesión como cualquier usuario del equipo:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Ir a lista de usuarios</strong>
+                    <p>Ve a <strong>Users > List</strong></p>
+                </li>
+                <li>
+                    <strong>Seleccionar usuario</strong>
+                    <p>Haz clic en "Login as" junto al usuario</p>
+                </li>
+                <li>
+                    <strong>Confirmar</strong>
+                    <p>Confirma la acción para cambiar de sesión</p>
+                </li>
+            </ol>
+            
+            <div class="info-box info-box-danger">
+                <div class="info-box-title">⚠️ Seguridad</div>
+                <p>Al iniciar sesión como otro usuario, todas las acciones se registrarán bajo ese usuario. Usa esta función con responsabilidad.</p>
+            </div>
+        </section>
+        
+        <!-- API Access -->
+        <section id="vendor-api" class="content-section">
+            <div class="section-header">
+                <h2>🔌 API Access</h2>
+                <p>Accede a la API de WhatsJet SaaS para integraciones externas</p>
+            </div>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Nota</div>
+                <p>Esta funcionalidad está limitada según tu plan de suscripción. Plan Free no incluye API Access.</p>
+            </div>
+            
+            <h3>Obtener Token de API</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Acceder a configuración</strong>
+                    <p>Ve a <strong>Settings > API Access</strong></p>
+                </li>
+                <li>
+                    <strong>Generar token</strong>
+                    <p>El sistema genera un token de acceso único</p>
+                </li>
+                <li>
+                    <strong>Copiar token</strong>
+                    <p>Guarda el token en un lugar seguro</p>
+                </li>
+            </ol>
+            
+            <h3>Endpoints Disponibles</h3>
+            <p>La API proporciona endpoints para:</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Método</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>/api/contacts</td>
+                        <td>GET/POST</td>
+                        <td>Listar/Crear contactos</td>
+                    </tr>
+                    <tr>
+                        <td>/api/messages</td>
+                        <td>GET/POST</td>
+                        <td>Listar/Enviar mensajes</td>
+                    </tr>
+                    <tr>
+                        <td>/api/campaigns</td>
+                        <td>GET/POST</td>
+                        <td>Gestionar campañas</td>
+                    </tr>
+                    <tr>
+                        <td>/api/webhook</td>
+                        <td>POST</td>
+                        <td>Recibir eventos de webhook</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Autenticación</h3>
+            <p>Usa el token en las solicitudes:</p>
+            <div class="code-block">
+                <code>
+Authorization: Bearer [TU_TOKEN_API]
+                </code>
+            </div>
+            
+            <h3>Vendor Webhook</h3>
+            <p>Configura un webhook para recibir eventos:</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Opción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Enable Vendor Webhook</strong></td>
+                        <td>Activar webhook personalizado</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Webhook Endpoint</strong></td>
+                        <td>URL de tu servidor receptor</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box info-box-primary">
+                <div class="info-box-title">📚 Documentación de API</div>
+                <p>Consulta la documentación técnica para más detalles sobre los endpoints disponibles y sus parámetros.</p>
+            </div>
+        </section>
+        
+        <!-- ADMIN SECTIONS -->
+        
+        <!-- Admin Introducción -->
+        <section id="admin-admin-introduccion" class="content-section">
+            <div class="section-header">
+                <h2>📖 Introducción a la Administración</h2>
+                <p>Guía para Super Admins del sistema WhatsJet SaaS</p>
+            </div>
+            
+            <div class="info-box info-box-primary">
+                <div class="info-box-title">👑 Rol Super Admin</div>
+                <p>Como Super Admin, tienes acceso completo a todas las funcionalidades de administración del sistema, incluyendo:</p>
+                <ul>
+                    <li>Gestión de vendors (clientes)</li>
+                    <li>Configuración de planes de suscripción</li>
+                    <li>Gestión de pagos y facturación</li>
+                    <li>Configuración global del sistema</li>
+                    <li>Monitoreo y analytics</li>
+                    <li>Gestión de usuarios administradores</li>
+                </ul>
+            </div>
+            
+            <h3>Acceso al Panel de Administración</h3>
+            <p>Inicia sesión con credenciales de Super Admin y serás redirigido a:</p>
+            <div class="code-block">
+                <code>/central-console</code>
+            </div>
+            
+            <h3>Dashboard del Admin</h3>
+            <p>El dashboard muestra:</p>
+            <ul>
+                <li>Registro de nuevos vendors (gráfico de 12 meses)</li>
+                <li>Lista de vendors recientes</li>
+                <li>Estadísticas generales del sistema</li>
+            </ul>
+            
+            <h3>Navegación del Admin</h3>
+            <p>Usa el menú lateral para acceder a:</p>
+            <ul>
+                <li><strong>Dashboard:</strong> Vista general y estadísticas</li>
+                <li><strong>Vendors:</strong> Gestión de todos los clientes</li>
+                <li><strong>Subscriptions:</strong> Gestión de suscripciones</li>
+                <li><strong>Configuration:</strong> Configuración del sistema</li>
+                <li><strong>Translations:</strong> Gestión de idiomas</li>
+            </ul>
+        </section>
+        
+        <!-- Admin Vendors -->
+        <section id="admin-vendors" class="content-section">
+            <div class="section-header">
+                <h2>🏢 Gestión de Vendors</h2>
+                <p>Administra todos los clientes (vendors) del sistema</p>
+            </div>
+            
+            <h3>Ver Lista de Vendors</h3>
+            <p>Ve a <strong>Vendors > List</strong> para ver todos los vendors registrados.</p>
+            
+            <h3>Crear Nuevo Vendor</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Abrir formulario</strong>
+                    <p>Haz clic en "Add New Vendor"</p>
+                </li>
+                <li>
+                    <strong>Información del Vendor</strong>
+                    <ul>
+                        <li>Vendor Title (nombre del negocio)</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Información del Admin</strong>
+                    <ul>
+                        <li>Username</li>
+                        <li>First Name / Last Name</li>
+                        <li>Mobile Number (con código de país)</li>
+                        <li>Email</li>
+                        <li>Password / Confirm Password</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Crear</strong>
+                    <p>El vendor y su admin serán creados automáticamente</p>
+                </li>
+            </ol>
+            
+            <h3>Editar Vendor</h3>
+            <p>Desde la lista de vendors:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Seleccionar vendor</strong>
+                    <p>Haz clic en "Edit" junto al vendor</p>
+                </li>
+                <li>
+                    <strong>Modificar datos</strong>
+                    <p>Actualiza información del vendor y del admin</p>
+                </li>
+                <li>
+                    <strong>Cambiar estado</strong>
+                    <p>Activa/desactiva el vendor y el usuario admin</p>
+                </li>
+                <li>
+                    <strong>Guardar</strong>
+                    <p>Los cambios se aplican inmediatamente</p>
+                </li>
+            </ol>
+            
+            <h3>Acciones de Vendor</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Acción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Subscription</td>
+                        <td>Ver y gestionar suscripción del vendor</td>
+                    </tr>
+                    <tr>
+                        <td>Login</td>
+                        <td>Iniciar sesión como admin del vendor</td>
+                    </tr>
+                    <tr>
+                        <td>Edit</td>
+                        <td>Editar datos del vendor</td>
+                    </tr>
+                    <tr>
+                        <td>Change Password</td>
+                        <td>Cambiar contraseña del admin</td>
+                    </tr>
+                    <tr>
+                        <td>Soft Delete</td>
+                        <td>Desactivar temporalmente el vendor</td>
+                    </tr>
+                    <tr>
+                        <td>Delete</td>
+                        <td>Eliminar permanentemente el vendor y sus datos</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box info-box-danger">
+                <div class="info-box-title">⚠️ Eliminación</div>
+                <p><strong>Soft Delete:</strong> Desactiva el vendor sin eliminar datos.<br>
+                <strong>Delete:</strong> Elimina permanentemente el vendor y TODOS sus datos. Esta acción NO se puede deshacer.</p>
+            </div>
+            
+            <h3>Iniciar Sesión como Vendor Admin</h3>
+            <p>Puedes acceder a la cuenta de cualquier vendor:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Seleccionar vendor</strong>
+                    <p>Haz clic en "Login" en la lista</p>
+                </li>
+                <li>
+                    <strong>Confirmar</strong>
+                    <p>Acepta el mensaje de confirmación</p>
+                </li>
+            </ol>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Uso Responsable</div>
+                <p>Esta función debe usarse solo para soporte técnico y supervisión. Todas las acciones se registran.</p>
+            </div>
+            
+            <h3>Ver Detalles de Vendor</h3>
+            <p>Accede a información detallada:</p>
+            <ul>
+                <li>Detalles de suscripción</li>
+                <li>Uso de recursos (contactos, campañas, etc.)</li>
+                <li>Historial de actividad</li>
+                <li>Configuraciones aplicadas</li>
+            </ul>
+        </section>
+        
+        <!-- Admin Planes -->
+        <section id="admin-planes" class="content-section">
+            <div class="section-header">
+                <h2>💰 Planes de Suscripción</h2>
+                <p>Configura y gestiona los planes de suscripción disponibles</p>
+            </div>
+            
+            <h3>Acceso a Configuración</h3>
+            <p>Ve a <strong>Configuration > Subscription Plans</strong></p>
+            
+            <h3>Planes Disponibles</h3>
+            <div class="feature-grid">
+                <div class="plan-card">
+                    <div class="plan-name">Free</div>
+                    <div class="plan-price">$0 <span>/ siempre</span></div>
+                    <p>Plan básico para pruebas</p>
+                </div>
+                <div class="plan-card popular">
+                    <div class="plan-name">Standard</div>
+                    <div class="plan-price">$10 <span>/ mes</span></div>
+                    <p>Para pequeños negocios</p>
+                </div>
+                <div class="plan-card">
+                    <div class="plan-name">Premium</div>
+                    <div class="plan-price">$20 <span>/ mes</span></div>
+                    <p>Para negocios en crecimiento</p>
+                </div>
+                <div class="plan-card">
+                    <div class="plan-name">Ultimate</div>
+                    <div class="plan-price">$30 <span>/ mes</span></div>
+                    <p>Para grandes empresas</p>
+                </div>
+            </div>
+            
+            <h3>Configurar Plan Free</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Característica</th>
+                        <th>Límite</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Contacts</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>Campaigns (mensual)</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>Bot Replies</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>Bot Flows</td>
+                        <td>5</td>
+                    </tr>
+                    <tr>
+                        <td>Contact Custom Fields</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>Team Members</td>
+                        <td>0 (no disponible)</td>
+                    </tr>
+                    <tr>
+                        <td>AI Chat Bot</td>
+                        <td>Deshabilitado</td>
+                    </tr>
+                    <tr>
+                        <td>API Access</td>
+                        <td>Deshabilitado</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Configurar Planes Pagados</h3>
+            <p>Cada plan pagado permite configurar:</p>
+            <ul>
+                <li><strong>Habilitar/Deshabilitar plan</strong></li>
+                <li><strong>Título del plan</strong></li>
+                <li><strong>Límites de características</strong></li>
+                <li><strong>Precios mensuales y anuales</strong></li>
+                <li><strong>Stripe Price ID</strong> (para facturación)</li>
+            </ul>
+            
+            <h3>Interpretación de Límites</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Valor</th>
+                        <th>Significado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>0</td>
+                        <td>No disponible / Sin acceso</td>
+                    </tr>
+                    <tr>
+                        <td>Número positivo</td>
+                        <td>Límite específico (ej: 5 contactos)</td>
+                    </tr>
+                    <tr>
+                        <td>-1</td>
+                        <td>Ilimitado</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Características Especiales</h3>
+            <p>Algunas características usan interruptores (switches):</p>
+            <ul>
+                <li><strong>AI Chat Bot:</strong> 0 = deshabilitado, 1 = habilitado</li>
+                <li><strong>API Access:</strong> 0 = deshabilitado, 1 = habilitado</li>
+            </ul>
+        </section>
+        
+        <!-- Admin Pagos -->
+        <section id="admin-pagos" class="content-section">
+            <div class="section-header">
+                <h2>💳 Gestión de Pagos</h2>
+                <p>Administra suscripciones y métodos de pago</p>
+            </div>
+            
+            <h3>Suscripciones Manuales</h3>
+            <p>Ve a <strong>Manual Subscriptions</strong> para gestionar suscripciones manuales:</p>
+            
+            <h4>Crear Suscripción Manual</h4>
+            <ol class="step-list">
+                <li>
+                    <strong>Seleccionar vendor</strong>
+                    <p>Elige el vendor que necesita suscripción</p>
+                </li>
+                <li>
+                    <strong>Seleccionar plan</strong>
+                    <p>Elige el plan a asignar</p>
+                </li>
+                <li>
+                    <strong>Establecer fechas</strong>
+                    <p>Define período de suscripción</p>
+                </li>
+                <li>
+                    <strong>Confirmar</strong>
+                    <p>Crea la suscripción manual</p>
+                </li>
+            </ol>
+            
+            <h3>Gateways de Pago Soportados</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>💳 Stripe</h5>
+                    <p>Pago con tarjeta de crédito/débito</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🟣 Paystack</h5>
+                    <p>Pago popular en África</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🔴 Razorpay</h5>
+                    <p>Pago para India</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🟡 PayPal</h5>
+                    <p>Pago internacional</p>
+                </div>
+                <div class="feature-card">
+                    <h5>💴 UPI</h5>
+                    <p>Pago con código QR</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🟢 YooMoney</h5>
+                    <p>Pago para Rusia</p>
+                </div>
+            </div>
+            
+            <h3>Ver Suscripciones</h3>
+            <p>Accede a <strong>Subscription List</strong> para ver:</p>
+            <ul>
+                <li>Todas las suscripciones activas</li>
+                <li>Historial de suscripciones</li>
+                <li>Estado de pagos</li>
+            </ul>
+            
+            <h3>Cancelar Suscripción</h3>
+            <ol class="step-list">
+                <li>
+                    <strong>Seleccionar vendor</strong>
+                    <p>Ve a los detalles del vendor</p>
+                </li>
+                <li>
+                    <strong>Cancelar suscripción</strong>
+                    <p>Haz clic en "Cancel and Discard"</p>
+                </li>
+                <li>
+                    <strong>Confirmar</strong>
+                    <p>La suscripción se cancelará al final del período</p>
+                </li>
+            </ol>
+            
+            <h3>Configurar Stripe Webhook</h3>
+            <p>Para procesar pagos automáticos:</p>
+            <ol class="step-list">
+                <li>
+                    <strong>Ir a configuración</strong>
+                    <p>Ve a <strong>Configuration > Payment</strong></p>
+                </li>
+                <li>
+                    <strong>Crear webhook</strong>
+                    <p>Haz clic en "Create Stripe Webhook"</p>
+                </li>
+                <li>
+                    <strong>Configurar URL</strong>
+                    <p>La URL del webhook se generará automáticamente</p>
+                </li>
+            </ol>
+            
+            <div class="info-box info-box-success">
+                <div class="info-box-title">✅ Pagos Manuales</div>
+                <p>Los pagos manuales permiten gestionar suscripciones sin conexión a procesadores de pago, ideal para transferencias bancarias o pagos en efectivo.</p>
+            </div>
+        </section>
+        
+        <!-- Admin Configuración -->
+        <section id="admin-configuracion" class="content-section">
+            <div class="section-header">
+                <h2>⚙️ Configuración Global del Sistema</h2>
+                <p>Ajustes generales aplicables a todo el sistema</p>
+            </div>
+            
+            <h3>Acceso a Configuración</h3>
+            <p>Ve a <strong>Configuration</strong> para acceder a:</p>
+            
+            <h3>Configuración General</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Opción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>App Name</strong></td>
+                        <td>Nombre de la aplicación</td>
+                    </tr>
+                    <tr>
+                        <td><strong>App Tagline</strong></td>
+                        <td>Descripción corta</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Copyright Text</strong></td>
+                        <td>Texto de derechos de autor</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Configuración de WhatsApp</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Opción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Enable Embedded Signup</strong></td>
+                        <td>Permitir configuración rápida de WhatsApp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Enable Manual Signup</strong></td>
+                        <td>Permitir configuración manual de WhatsApp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Enable Business App Onboarding</strong></td>
+                        <td>Habilitar onboarding móvil</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Redes Sociales</h3>
+            <p>Configura login social en <strong>Configuration > Social Login</strong>:</p>
+            <ul>
+                <li>Facebook Login</li>
+                <li>Google Login</li>
+                <li>Otros proveedores OAuth</li>
+            </ul>
+            
+            <h3>Email</h3>
+            <p>Configura servidor de email en <strong>Configuration > Email</strong>:</p>
+            <ul>
+                <li>Driver de email (SMTP, Sendmail, etc.)</li>
+                <li>Servidor SMTP</li>
+                <li>Puerto y encriptación</li>
+                <li>Credenciales</li>
+                <li>Remitente</li>
+            </ul>
+            
+            <h3>Misc (Otros)</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Opción</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>App Debug</strong></td>
+                        <td>Modo de depuración</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cache Driver</strong></td>
+                        <td>Driver de caché</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Queue Setup</strong></td>
+                        <td>Configuración de cola de trabajos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Maintenance Mode</strong></td>
+                        <td>Modo de mantenimiento</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Licencia</h3>
+            <p>Registra tu producto en <strong>Configuration > Licence Information</strong>:</p>
+            <ul>
+                <li>Purchase Code</li>
+                <li>Envato Username</li>
+                <li>API Key</li>
+            </ul>
+            
+            <div class="info-box info-box-warning">
+                <div class="info-box-title">⚠️ Precaución</div>
+                <p>Algunos ajustes pueden afectar el funcionamiento del sistema. Modifica con cuidado.</p>
+            </div>
+        </section>
+        
+        <!-- Admin Monitoreo -->
+        <section id="admin-monitoreo" class="content-section">
+            <div class="section-header">
+                <h2>📊 Monitoreo del Sistema</h2>
+                <p>Supervisa el estado y rendimiento de la plataforma</p>
+            </div>
+            
+            <h3>Dashboard Principal</h3>
+            <p>El dashboard del admin muestra:</p>
+            <ul>
+                <li><strong>Gráfico de registros:</strong> Nuevos vendors por mes (últimos 12 meses)</li>
+                <li><strong>Lista de vendors recientes:</strong> Últimos vendors registrados</li>
+                <li><strong>Estadísticas:</strong> Resumen de actividad</li>
+            </ul>
+            
+            <h3>Estado de Salud WhatsApp</h3>
+            <p>Cada vendor puede verificar el estado de su cuenta WhatsApp:</p>
+            <ul>
+                <li>Estado general de la cuenta</li>
+                <li>Calidad de números de teléfono (Green/Yellow/Red)</li>
+                <li>Errores y soluciones propuestas</li>
+                <li>Información de tokens</li>
+            </ul>
+            
+            <h3>Alertas del Sistema</h3>
+            <p>El sistema muestra alertas cuando:</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Alerta</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Queue Setup Required</td>
+                        <td>No se ha configurado el worker de colas</td>
+                    </tr>
+                    <tr>
+                        <td>Cron Setup Required</td>
+                        <td>No se ha configurado el cron job</td>
+                    </tr>
+                    <tr>
+                        <td>Pusher Configuration Required</td>
+                        <td>No se ha configurado Pusher para tiempo real</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Reportes de Campañas</h3>
+            <p>Los vendors pueden generar reportes de campañas:</p>
+            <ul>
+                <li>Reporte de ejecución</li>
+                <li>Reporte de cola</li>
+                <li>Reporte de mensajes expirados</li>
+            </ul>
+            
+            <h3>Logs del Sistema</h3>
+            <p>Accede a registros en:</p>
+            <ul>
+                <li>Logs de campañas</li>
+                <li>Logs de mensajes</li>
+                <li>Logs de errores</li>
+            </ul>
+        </section>
+        
+        <!-- Admin Usuarios -->
+        <section id="admin-admin-users" class="content-section">
+            <div class="section-header">
+                <h2>👥 Gestión de Usuarios Administradores</h2>
+                <p>Administra las cuentas de usuario del sistema central</p>
+            </div>
+            
+            <h3>Usuarios Centrales</h3>
+            <p>Los usuarios del sistema central (Super Admins) pueden:</p>
+            <ul>
+                <li>Acceder al panel de administración</li>
+                <li>Gestionar vendors</li>
+                <li>Configurar el sistema</li>
+                <li>Ver reportes globales</li>
+            </ul>
+            
+            <h3>Gestión de Usuarios</h3>
+            <p>Ve a <strong>Users</strong> o <strong>Configuration > User</strong> para:</p>
+            <ul>
+                <li>Crear nuevos admins</li>
+                <li>Editar información de admins existentes</li>
+                <li>Cambiar contraseñas</li>
+                <li>Activar/desactivar cuentas</li>
+                <li>Asignar roles y permisos</li>
+            </ul>
+            
+            <h3>Roles y Permisos</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rol</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Super Admin</strong></td>
+                        <td>Acceso completo a todas las funciones</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Admin</strong></td>
+                        <td>Acceso a gestión de vendors y reportes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Support</strong></td>
+                        <td>Soporte técnico limitado</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Seguridad</h3>
+            <div class="info-box info-box-success">
+                <div class="info-box-title">🔐 Mejores Prácticas</div>
+                <ul>
+                    <li>Usa contraseñas seguras</li>
+                    <li>Limita el número de Super Admins</li>
+                    <li>Revisa accesos regularmente</li>
+                    <li>Habilita autenticación de dos factores si está disponible</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Admin Reportes -->
+        <section id="admin-reportes" class="content-section">
+            <div class="section-header">
+                <h2>📈 Reportes y Analytics</h2>
+                <p>Analiza el rendimiento y uso del sistema</p>
+            </div>
+            
+            <h3>Reportes Disponibles</h3>
+            
+            <h4>Reportes de Vendors</h4>
+            <ul>
+                <li>Nuevos registros por período</li>
+                <li>Vendors activos vs inactivos</li>
+                <li>Distribución por planes</li>
+            </ul>
+            
+            <h4>Reportes de Suscripciones</h4>
+            <ul>
+                <li>Suscripciones activas</li>
+                <li>Ingresos por período</li>
+                <li>Cancelaciones y renovaciones</li>
+            </ul>
+            
+            <h4>Reportes de Campañas (por Vendor)</h4>
+            <ul>
+                <li>Tasa de entrega</li>
+                <li>Mensajes enviados/entregados/leídos</li>
+                <li>Mensajes fallidos</li>
+            </ul>
+            
+            <h3>Exportar Reportes</h3>
+            <p>Los reportes pueden exportarse en formatos:</p>
+            <ul>
+                <li>CSV</li>
+                <li>Excel</li>
+                <li>PDF (algunos reportes)</li>
+            </ul>
+            
+            <h3>Filtros</h3>
+            <p>Aplica filtros para análisis detallado:</p>
+            <ul>
+                <li>Período de fechas</li>
+                <li>Vendor específico</li>
+                <li>Tipo de dato</li>
+                <li>Estado</li>
+            </ul>
+            
+            <h3>Dashboard Analytics</h3>
+            <p>El dashboard principal incluye:</p>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h5>📊 Gráficos</h5>
+                    <p>Visualizaciones de tendencias y distribución</p>
+                </div>
+                <div class="feature-card">
+                    <h5>📋 Tablas</h5>
+                    <p>Datos detallados con ordenamiento</p>
+                </div>
+                <div class="feature-card">
+                    <h5>🔍 Filtros</h5>
+                    <p>Herramientas de segmentación</p>
+                </div>
+            </div>
+            
+            <div class="info-box info-box-primary">
+                <div class="info-box-title">💡 Uso de Analytics</div>
+                <p>Los reportes ayudan a tomar decisiones informadas sobre precios, características y estrategia de crecimiento.</p>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>WhatsJet SaaS - Manual de Usuario | Generado automáticamente del código fuente</p>
+            <p>© 2026 WhatsJet SaaS. Todos los derechos reservados.</p>
+        </footer>
+    </main>
+    
+    <script>
+        // Role switching
+        function showRole(role) {
+            // Update buttons
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide nav sections
+            document.getElementById('vendor-nav').style.display = role === 'vendor' ? 'block' : 'none';
+            document.getElementById('admin-nav').style.display = role === 'admin' ? 'block' : 'none';
+            
+            // Show first section of the role
+            if (role === 'vendor') {
+                showSection('vendor', 'introduccion');
+            } else {
+                showSection('admin', 'admin-introduccion');
+            }
+        }
+        
+        // Section navigation
+        function showSection(role, section) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(role + '-' + section);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+            
+            // Update nav active state
+            const navId = role + '-nav';
+            const nav = document.getElementById(navId);
+            if (nav) {
+                nav.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('onclick').includes(section)) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+            
+            // Close sidebar on mobile
+            document.getElementById('sidebar').classList.remove('open');
+        }
+        
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll for internal links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

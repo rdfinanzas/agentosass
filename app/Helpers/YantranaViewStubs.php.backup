@@ -1,0 +1,327 @@
+<?php
+
+if (!function_exists('__yesset')) {
+    function __yesset($file, $generateTag = false, $options = [])
+    {
+        $options = array_merge([
+            'random' => false,
+            'prevent_exception' => false,
+            'multiple_extensions' => false,
+        ], $options);
+
+        $filesString = '';
+        $files = [];
+
+        if (is_array($file) === false) {
+            $files = [$file];
+        } else {
+            $files = $file;
+        }
+
+        foreach ($files as $keyFile) {
+            $keyFile = strip_tags(trim($keyFile));
+
+            $fileHash = null;
+            $fileExt = null;
+
+            $getFileName = $keyFile;
+
+            $fileinfo = pathinfo($getFileName);
+            $fileExt = isset($fileinfo['extension']) ? $fileinfo['extension'] : strtolower(substr($getFileName, -3));
+            $fileHash = sha1_file(public_path($getFileName));
+            $fileString = asset($getFileName) . '?sign=' . $fileHash;
+
+            if ((is_array($file) === true) or ($generateTag === true)) {
+                $jsItemTOMatch = 'js';
+                if (!$fileExt) {
+                    $fileExt = strtolower(substr($getFileName, -3));
+                    $jsItemTOMatch = '.js';
+                }
+
+                switch ($fileExt) {
+                    case 'js':
+                    case '.js':
+                        $filesString .= '<script type="text/javascript" src="' . $fileString . '"></script>' . PHP_EOL;
+                        break;
+                    case 'css':
+                        $filesString .= '<link rel="stylesheet" type="text/css" href="' . $fileString . '"/>' . PHP_EOL;
+                        break;
+                    default:
+                        $filesString .= $fileString;
+                }
+
+                continue;
+            }
+            $filesString = $fileString;
+        }
+
+        unset($files, $file, $generateTag);
+
+        return $filesString;
+    }
+}
+
+if (!function_exists('__tr')) {
+    function __tr($key, $replace = [])
+    {
+        return trans($key, $replace);
+    }
+}
+
+if (!function_exists('hasCentralAccess')) {
+    function hasCentralAccess()
+    {
+        return false;
+    }
+}
+
+if (!function_exists('hasVendorAccess')) {
+    function hasVendorAccess($permission = null)
+    {
+        return auth()->check();
+    }
+}
+
+if (!function_exists('hasVendorUserAccess')) {
+    function hasVendorUserAccess()
+    {
+        return auth()->check();
+    }
+}
+
+if (!function_exists('isLoggedIn')) {
+    function isLoggedIn()
+    {
+        return auth()->check();
+    }
+}
+
+if (!function_exists('isDemo')) {
+    function isDemo()
+    {
+        return false;
+    }
+}
+
+if (!function_exists('getUserId')) {
+    function getUserId()
+    {
+        return auth()->id();
+    }
+}
+
+if (!function_exists('getVendorId')) {
+    function getVendorId()
+    {
+        if (auth()->check() && auth()->user()->vendors__id) {
+            return auth()->user()->vendors__id;
+        }
+        return null;
+    }
+}
+
+if (!function_exists('getVendorUid')) {
+    function getVendorUid()
+    {
+        return null;
+    }
+}
+
+if (!function_exists('getVendorSettings')) {
+    function getVendorSettings($key, $default = null)
+    {
+        return $default ?? null;
+    }
+}
+
+if (!function_exists('vendorPlanDetails')) {
+    function vendorPlanDetails($arg1 = null, $arg2 = null, $vendorId = null)
+    {
+        return new class {
+            public function hasActivePlan()
+            {
+                return true;
+            }
+            public $is_expiring = false;
+            public $message = '';
+            public $is_limit_available = true;
+            public $has_active_plan = true;
+            public $plan_type = 'free';
+        };
+    }
+}
+
+if (!function_exists('getUserAppTheme')) {
+    function getUserAppTheme()
+    {
+        return 'light';
+    }
+}
+
+if (!function_exists('formatDate')) {
+    function formatDate($date, $format = 'l jS F Y', $vendorId = null, $timezone = null)
+    {
+        if (!$date) {
+            return '';
+        }
+        try {
+            $carbon = \Carbon\Carbon::parse($date);
+            if ($timezone) {
+                $carbon->timezone = $timezone;
+            }
+            return $carbon->translatedFormat($format);
+        } catch (\Exception $e) {
+            return $date;
+        }
+    }
+}
+
+if (!function_exists('cleanDisplayPhoneNumber')) {
+    function cleanDisplayPhoneNumber($phone)
+    {
+        return preg_replace('/[^0-9]/', '', $phone);
+    }
+}
+
+if (!function_exists('lwCopyToClipboard')) {
+    function lwCopyToClipboard($elementId)
+    {
+        // JavaScript function exists in app.js
+    }
+}
+
+if (!function_exists('showAlert')) {
+    function showAlert($message, $type = 'info')
+    {
+        // JavaScript function exists in app.js
+    }
+}
+
+if (!function_exists('__processResponse')) {
+    function __processResponse($reaction, $messages = [], $data = [], $append = false, $httpCode = null)
+    {
+        return [
+            'reaction' => $reaction,
+            'messages' => $messages,
+            'data' => $data,
+        ];
+    }
+}
+
+if (!function_exists('getPathByKey')) {
+    function getPathByKey($key, $params = [])
+    {
+        return '/';
+    }
+}
+
+if (!function_exists('route')) {
+    // Laravel route() already exists
+}
+
+if (!function_exists('getActiveTranslationLanguages')) {
+    function getActiveTranslationLanguages()
+    {
+        return [];
+    }
+}
+
+if (!function_exists('getMediaUrl')) {
+    function getMediaUrl($storagePath, $filename = '')
+    {
+        if (starts_with($filename, ['http://', 'https://'])) {
+            return $filename;
+        }
+        if ($filename) {
+            $separator = '/';
+            if (substr($storagePath, -1) == '/') {
+                $separator = '';
+            }
+            $storagePath .= $separator . $filename;
+        }
+        return asset($storagePath);
+    }
+}
+
+if (!function_exists('getCurrency')) {
+    function getCurrency()
+    {
+        return html_entity_decode(getAppSettings('currency_value', 'USD'));
+    }
+}
+
+if (!function_exists('getCurrencySymbol')) {
+    function getCurrencySymbol()
+    {
+        return html_entity_decode(getAppSettings('currency_symbol', '$'));
+    }
+}
+
+if (!function_exists('formatAmount')) {
+    function formatAmount($amount = null, $currencyCode = false, $currencySymbol = false, $options = [])
+    {
+        if ($currencyCode === true) {
+            $currencyCode = ' ' . getCurrency();
+        } elseif ($currencyCode === false) {
+            $currencyCode = '';
+        } else {
+            $currencyCode = ' ' . $currencyCode;
+        }
+
+        if ($currencySymbol === true) {
+            $currencySymbol = getCurrencySymbol();
+        } elseif ($currencySymbol === false) {
+            $currencySymbol = '';
+        }
+
+        $formattedCurrency = html_entity_decode($currencySymbol) . number_format((float) $amount, 2) . $currencyCode;
+
+        return __tr($formattedCurrency);
+    }
+}
+
+if (!function_exists('getVendorCurrencySymbol')) {
+    function getVendorCurrencySymbol()
+    {
+        return html_entity_decode(getVendorSettings('currency_symbol', '$'));
+    }
+}
+
+if (!function_exists('getVendorCurrency')) {
+    function getVendorCurrency()
+    {
+        return getVendorSettings('currency', 'USD');
+    }
+}
+
+if (!function_exists('getFreePlan')) {
+    function getFreePlan($plansItem = null)
+    {
+        $configFreePlan = getConfigPlans('free');
+        if ($plansItem) {
+            return \Illuminate\Support\Arr::get($configFreePlan, $plansItem);
+        }
+        return $configFreePlan;
+    }
+}
+
+if (!function_exists('getPaidPlans')) {
+    function getPaidPlans($plansItem = null)
+    {
+        $configPaidPlans = getConfigPlans('paid');
+        if ($plansItem) {
+            return \Illuminate\Support\Arr::get($configPaidPlans, $plansItem);
+        }
+        return $configPaidPlans;
+    }
+}
+
+if (!function_exists('getConfigPlans')) {
+    function getConfigPlans($plansItem = null)
+    {
+        if ($plansItem) {
+            return config('lw-plans.' . $plansItem);
+        }
+        return config('lw-plans', []);
+    }
+}

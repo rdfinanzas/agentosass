@@ -1,0 +1,228 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "agent_schema_v2.json",
+  "title": "AI Agent JSON Schema v2.0",
+  "description": "Schema para definir agentes IA importables/exportables",
+  "type": "object",
+  "required": ["meta", "agent_config"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "description": "Metadatos del agente",
+      "required": ["schema_version", "agent_uid", "name", "category"],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "pattern": "^2\\.",
+          "description": "Versión del schema (debe ser >= 2.0)"
+        },
+        "agent_uid": {
+          "type": "string",
+          "description": "Identificador único del agente"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Nombre del agente"
+        },
+        "description": {
+          "type": "string",
+          "description": "Descripción del agente"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["pharmacy", "clinic", "retail", "restaurant", "logistics", "services", "custom"],
+          "description": "Categoría de industria"
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Etiquetas del agente"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Icono del agente (emoji)"
+        },
+        "language": {
+          "type": "string",
+          "default": "es",
+          "description": "Idioma del agente"
+        },
+        "created_by": {
+          "type": "string",
+          "enum": ["ai_generated", "user", "system", "template"],
+          "description": "Quién creó el agente"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del agente (semver)"
+        }
+      }
+    },
+    "agent_config": {
+      "type": "object",
+      "description": "Configuración del agente",
+      "required": ["personality", "ai_model"],
+      "properties": {
+        "personality": {
+          "type": "object",
+          "required": ["name", "default_system_prompt"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Nombre de la personalidad"
+            },
+            "tone": {
+              "type": "string",
+              "description": "Tono de comunicación"
+            },
+            "greeting_message": {
+              "type": "string",
+              "description": "Mensaje de bienvenida"
+            },
+            "default_system_prompt": {
+              "type": "string",
+              "maxLength": 10000,
+              "description": "Prompt del sistema por defecto"
+            },
+            "fallback_message": {
+              "type": "string",
+              "description": "Mensaje cuando no se entiende la consulta"
+            },
+            "handoff_to_human": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "trigger_keywords": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        },
+        "ai_model": {
+          "type": "object",
+          "required": ["provider", "model"],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": ["deepseek", "openai", "anthropic", "groq", "custom"],
+              "description": "Proveedor del modelo"
+            },
+            "model": {
+              "type": "string",
+              "description": "Nombre del modelo"
+            },
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "default": 0.7
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 32000,
+              "default": 4000
+            },
+            "response_format": {
+              "type": "string",
+              "enum": ["text", "json"],
+              "default": "text"
+            }
+          }
+        }
+      }
+    },
+    "supported_channels": {
+      "type": "array",
+      "description": "Canales soportados por el agente",
+      "items": {
+        "type": "object",
+        "properties": {
+          "channel_type": {
+            "type": "string",
+            "enum": ["whatsapp", "instagram", "messenger"]
+          },
+          "enabled": { "type": "boolean", "default": true },
+          "config": {
+            "type": "object",
+            "properties": {
+              "requires_webhook": { "type": "boolean" },
+              "message_types": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "Herramientas del agente",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string" },
+          "icon": { "type": "string" },
+          "optional": { "type": "boolean", "default": true },
+          "category": {
+            "type": "string",
+            "enum": ["products", "insurance", "orders", "general", "custom"]
+          },
+          "enabled_by_default": { "type": "boolean", "default": true },
+          "data_sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["external_api", "google_sheets", "internal_db"]
+                },
+                "priority": { "type": "integer", "minimum": 1 },
+                "config": { "type": "object" }
+              }
+            }
+          },
+          "ai_instructions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": { "type": "integer" },
+                "action": { "type": "string" },
+                "condition": { "type": "string" },
+                "prompt": { "type": "string" },
+                "requires_data": { "type": "boolean" },
+                "data_source": { "type": "string" }
+              }
+            }
+          },
+          "parameters_schema": {
+            "type": "object",
+            "properties": {
+              "type": { "const": "object" },
+              "properties": { "type": "object" },
+              "required": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "response_mapping": {
+            "type": "object",
+            "properties": {
+              "results_path": { "type": "string" },
+              "fields": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
