@@ -73,6 +73,10 @@ class User extends Authenticatable implements AuthenticatableContract, Authoriza
         'countries__id',
         'remember_token',
         'email_verified_at',
+        'google_id',
+        'facebook_id',
+        'avatar',
+        'provider',
     ];
 
     /**

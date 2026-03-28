@@ -167,7 +167,7 @@ class AuthService
     }
 
     /**
-     * Register a new user with vendor and subscription.
+     * Register a new user with vendor and initial credit.
      *
      * @param array $data
      * @return array
@@ -178,48 +178,11 @@ class AuthService
             // Determine the selected plan (default to 'free')
             $selectedPlan = $data['plan'] ?? 'free';
 
-            // Get plan details from config
-            // Paid plans are nested under 'paid' key
-            $planConfig = config("lw-plans.{$selectedPlan}");
-            if (!$planConfig && $selectedPlan !== 'free') {
-                // Try getting from paid plans
-                $planConfig = config("lw-plans.paid.{$selectedPlan}");
-            }
-
-            if (!$planConfig) {
-                $selectedPlan = 'free';
-                $planConfig = config('lw-plans.free');
-            }
-
             // Create Vendor first
             $vendor = \App\Models\Vendor::create([
                 'title' => $data['vendor_title'] ?? 'My Business',
                 'slug' => \Illuminate\Support\Str::slug($data['vendor_title'] ?? 'My Business') . '-' . time(),
                 'status' => 1,
-            ]);
-
-            // Calculate subscription end date based on trial_days
-            $trialDays = $planConfig['trial_days'] ?? 0;
-            $endsAt = null;
-            if ($trialDays > 0) {
-                $endsAt = now()->addDays($trialDays);
-            } elseif ($selectedPlan === 'free') {
-                // Free plan has no end date
-                $endsAt = null;
-            } else {
-                // Paid plans without trial default to 1 month
-                $endsAt = now()->addMonth();
-            }
-
-            // Create ManualSubscription
-            \App\Models\ManualSubscription::create([
-                'vendors__id' => $vendor->_id,
-                'plan_id' => $selectedPlan,
-                'charges_frequency' => 'monthly',
-                'charges' => $selectedPlan === 'free' ? 0 : ($planConfig['charges']['monthly']['charge'] ?? 0),
-                'status' => 'active',
-                'ends_at' => $endsAt,
-                'remarks' => 'Created during registration',
             ]);
 
             // Create User linked to Vendor
@@ -237,6 +200,16 @@ class AuthService
 
             // Initialize default vendor settings
             $this->initializeDefaultVendorSettings($vendor->_id);
+
+            // Create initial credit of $5 for the vendor
+            $vendorCreditService = app(\App\Services\VendorCreditService::class);
+            $vendorCreditService->addCredit(
+                $vendor,
+                5.00, // $5 de crédito inicial (Free tier)
+                'registration_bonus',
+                'Crédito de bienvenida por registro',
+                ['registration' => true, 'plan' => $selectedPlan]
+            );
 
             Auth::login($user);
 
@@ -274,6 +247,73 @@ class AuthService
 
         foreach ($defaultSettings as $setting) {
             \App\Models\VendorSettings::firstOrCreate($setting);
+        }
+    }
+
+    /**
+     * Register a new user from social login.
+     *
+     * @param array $data
+     * @return array
+     */
+    public function registerSocialUser(array $data): array
+    {
+        try {
+            $provider = $data['provider'];
+            $providerId = $data["{$provider}_id"];
+
+            // Create Vendor first
+            $vendor = \App\Models\Vendor::create([
+                'title' => $data['vendor_title'] ?? 'My Business',
+                'slug' => \Illuminate\Support\Str::slug($data['vendor_title'] ?? 'My Business') . '-' . time(),
+                'status' => 1,
+            ]);
+
+            // Create User linked to Vendor
+            $user = User::create([
+                'username' => $data['username'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'first_name' => $data['first_name'] ?? '',
+                'last_name' => $data['last_name'] ?? '',
+                'mobile_number' => $data['mobile_number'] ?? null,
+                'user_roles__id' => 2, // Vendor role
+                'vendors__id' => $vendor->_id,
+                'status' => 1,
+                $provider . '_id' => $providerId,
+                'avatar' => $data['avatar'] ?? null,
+                'provider' => $provider,
+            ]);
+
+            // Initialize default vendor settings
+            $this->initializeDefaultVendorSettings($vendor->_id);
+
+            // Create initial credit of $5
+            $vendorCreditService = app(\App\Services\VendorCreditService::class);
+            $vendorCreditService->addCredit(
+                $vendor,
+                5.00,
+                'registration_bonus',
+                'Crédito de bienvenida por registro',
+                ['registration' => true, 'provider' => $provider]
+            );
+
+            Auth::login($user);
+
+            return [
+                'success' => true,
+                'data' => [
+                    'user' => $user,
+                    'vendor' => $vendor,
+                ],
+                'message' => 'Registration successful.',
+            ];
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Registration failed: ' . $e->getMessage(),
+                'status' => 500,
+            ];
         }
     }
 
@@ -512,7 +552,7 @@ class AuthService
     }
 
     /**
-     * Ensure user has a vendor and subscription (for existing users)
+     * Ensure user has a vendor and credit (for existing users)
      * Called during login for vendor users without vendors__id
      *
      * @param User $user
@@ -538,16 +578,15 @@ class AuthService
                 'status' => 1,
             ]);
 
-            // Create ManualSubscription with free plan
-            \App\Models\ManualSubscription::create([
-                'vendors__id' => $vendor->_id,
-                'plan_id' => 'free',
-                'charges_frequency' => 'monthly',
-                'charges' => 0,
-                'status' => 'active',
-                'ends_at' => null, // Free plan has no end date
-                'remarks' => 'Auto-created for existing user',
-            ]);
+            // Create initial credit of $5 for the vendor
+            $vendorCreditService = app(\App\Services\VendorCreditService::class);
+            $vendorCreditService->addCredit(
+                $vendor,
+                5.00,
+                'registration_bonus',
+                'Crédito de bienvenida para usuario existente',
+                ['registration' => true, 'existing_user' => true]
+            );
 
             // Update user with vendor ID
             $user->vendors__id = $vendor->_id;
@@ -556,10 +595,9 @@ class AuthService
             // Initialize default vendor settings
             $this->initializeDefaultVendorSettings($vendor->_id);
 
-            \Log::info('Vendor and subscription created for existing user', [
+            \Log::info('Vendor and credit created for existing user', [
                 'user_id' => $user->_id,
                 'vendor_id' => $vendor->_id,
-                'plan' => 'free',
             ]);
         } catch (\Exception $e) {
             \Log::error('Failed to create vendor for existing user', [

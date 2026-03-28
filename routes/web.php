@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\AiAgentPromptController;
 use App\Http\Controllers\Admin\AiAgentInstructionController;
 use App\Http\Controllers\Admin\SystemAiConfigController;
 use App\Http\Controllers\Vendor\VendorSettingsController;
+use App\Http\Controllers\Vendor\VendorBusinessController;
 use App\Http\Controllers\Vendor\AiAgentController;
 use App\Http\Controllers\Vendor\AgentSimulatorController;
 use App\Http\Controllers\Vendor\ToolTemplateController;
@@ -49,6 +50,28 @@ use App\Http\Controllers\Webhook\MetaWebhookController;
 */
 
 Route::get("/", [HomeController::class, "homePageView"])->name("landing_page");
+
+// Test email route using Brevo API (remove in production)
+Route::get('/test-email', function () {
+    try {
+        $brevo = app(\App\Services\BrevoService::class);
+        $result = $brevo->sendEmail(
+            'ruizdiazhectorf@gmail.com',
+            '✅ Prueba de email - Agento',
+            '<h1>¡Funciona!</h1><p>Este es un email de prueba desde Agento usando la API de Brevo.</p><p>Fecha: ' . now()->format('d/m/Y H:i:s') . '</p>',
+            'Este es un email de prueba desde Agento usando la API de Brevo. Fecha: ' . now()->format('d/m/Y H:i:s')
+        );
+
+        if ($result['success']) {
+            return '✅ Email enviado correctamente. Revisa tu bandeja de entrada (y spam).<br>Message ID: ' . $result['message_id'];
+        } else {
+            return '❌ Error: ' . $result['error'];
+        }
+    } catch (\Exception $e) {
+        return '❌ Error al enviar email: ' . $e->getMessage();
+    }
+})->name('test.email');
+
 // user console
 Route::get("/console", function () {
     if (!Auth::check()) {
@@ -175,6 +198,109 @@ Route::get("/vendors", function () {
             Route::get("/subscriptions", function () {
                 return view("subscription.list");
             })->name("central.subscriptions");
+
+            /*
+        |--------------------------------------------------------------------------
+        | Billing & Credits Routes
+        |--------------------------------------------------------------------------
+        */
+            Route::prefix("billing")->group(function () {
+                // Credit Pricing
+                Route::get("/credit-pricing", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "creditPricing",
+                ])->name("central.billing.credit-pricing");
+
+                Route::post("/credit-pricing/save", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "saveCreditPricing",
+                ])->name("central.billing.credit-pricing.save");
+
+                // Payment Gateways
+                Route::get("/payment-gateways", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "paymentGateways",
+                ])->name("central.billing.payment-gateways");
+
+                Route::post("/payment-gateways/save", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "savePaymentGateways",
+                ])->name("central.billing.payment-gateways.save");
+
+                // Credit Tracking
+                Route::get("/credit-tracking", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "creditTracking",
+                ])->name("central.billing.credit-tracking");
+
+                Route::get("/credit-tracking/{vendorId}", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "vendorCreditDetails",
+                ])->name("central.billing.credit-tracking.details");
+
+                Route::post("/credit-tracking/{vendorId}/add-credit", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "addCreditManual",
+                ])->name("central.billing.credit-tracking.add-credit");
+
+                // Storage Plans
+                Route::get("/storage-plans", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "storagePlans",
+                ])->name("central.billing.storage-plans");
+
+                Route::post("/storage-plans/save", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "saveStoragePlans",
+                ])->name("central.billing.storage-plans.save");
+
+                // Profit Reports
+                Route::get("/profit-reports", [
+                    \App\Http\Controllers\Central\BillingController::class,
+                    "profitReports",
+                ])->name("central.billing.profit-reports");
+
+                // AI Models Management
+                Route::resource("ai-models", \App\Http\Controllers\Central\AiModelController::class)
+                    ->names([
+                        'index' => 'central.billing.ai-models.index',
+                        'create' => 'central.billing.ai-models.create',
+                        'store' => 'central.billing.ai-models.store',
+                        'edit' => 'central.billing.ai-models.edit',
+                        'update' => 'central.billing.ai-models.update',
+                        'destroy' => 'central.billing.ai-models.destroy',
+                    ]);
+
+                Route::post("ai-models/{aiModel}/toggle-active", [
+                    \App\Http\Controllers\Central\AiModelController::class,
+                    "toggleActive",
+                ])->name("central.billing.ai-models.toggle-active");
+
+                Route::get("ai-models/{aiModel}/assignments", [
+                    \App\Http\Controllers\Central\AiModelController::class,
+                    "assignments",
+                ])->name("central.billing.ai-models.assignments");
+
+                Route::post("ai-models/{aiModel}/assignments", [
+                    \App\Http\Controllers\Central\AiModelController::class,
+                    "storeAssignment",
+                ])->name("central.billing.ai-models.assignments.store");
+
+                Route::delete("ai-models/{aiModel}/assignments/{assignment}", [
+                    \App\Http\Controllers\Central\AiModelController::class,
+                    "destroyAssignment",
+                ])->name("central.billing.ai-models.assignments.destroy");
+
+                Route::put("ai-models/{aiModel}/update-type", [
+                    \App\Http\Controllers\Central\AiModelController::class,
+                    "updateType",
+                ])->name("central.billing.ai-models.update-type");
+
+                Route::post("ai-models/{aiModel}/set-default", [
+                    \App\Http\Controllers\Central\AiModelController::class,
+                    "setDefault",
+                ])->name("central.billing.ai-models.set-default");
+            });
 
             /*
         AI Simulator Routes
@@ -1151,6 +1277,8 @@ Route::get("/vendors", function () {
 
             // Settings - rutas específicas que realmente existen
             Route::get("/settings/general", [VendorSettingsController::class, "general"])->name("vendor.settings.general");
+            Route::get("/settings/business", [VendorBusinessController::class, "index"])->name("vendor.settings.business");
+            Route::post("/settings/business", [VendorBusinessController::class, "update"])->name("vendor.settings.business.update");
             Route::get("/settings/whatsapp", [VendorSettingsController::class, "whatsapp"])->name("vendor.settings.whatsapp");
             Route::get("/settings/ai-chat-bot", [VendorSettingsController::class, "aiChatBot"])->name("vendor.settings.ai-chat-bot");
             Route::get("/settings/api-access", [VendorSettingsController::class, "apiAccess"])->name("vendor.settings.api-access");
@@ -1266,6 +1394,16 @@ Route::get("/vendors", function () {
                         AiAgentController::class,
                         "productsDestroy",
                     ])->name("vendor.ai-agent.products.destroy");
+                    
+                    // Importar Productos
+                    Route::post("/import-products", [
+                        AiAgentController::class,
+                        "importProductsExcel",
+                    ])->name("vendor.ai-agent.products.import-excel");
+                    Route::post("/import-products-sheets", [
+                        AiAgentController::class,
+                        "importProductsSheets",
+                    ])->name("vendor.ai-agent.products.import-sheets");
 
                     // Citas (Agenda)
                     Route::get("/appointments", [
@@ -1461,6 +1599,10 @@ Route::get("/vendors", function () {
                     AiAgentController::class,
                     "updateRoleConfig",
                 ])->name("vendor.ai-agents.role-config.update");
+                Route::get("/role-tools/{roleType}", [
+                    AiAgentController::class,
+                    "getRoleTools",
+                ])->name("vendor.ai-agents.role-tools");
                 Route::post("/{id}/optimization-preview", [
                     AiAgentController::class,
                     "getOptimizationPreview",
@@ -1670,13 +1812,12 @@ Route::get("/vendors", function () {
                 "embeddedSignUpProcess",
             ])->name("vendor.whatsapp_setup.embedded_signup.write");
 
-            // subscriptions
+            // subscriptions - REDIRECTED TO NEW CREDIT SYSTEM
             Route::prefix("/subscription")->group(function () {
-                // load subscription page
-                Route::get("/", [
-                    SubscriptionController::class,
-                    "show",
-                ])->name("subscription.read.show");
+                // Redirect old subscription page to new credit system
+                Route::get("/", function () {
+                    return redirect()->route("vendor.credit.show");
+                })->name("subscription.read.show");
                 // cancel subscription
                 Route::get("/cancel", [
                     SubscriptionController::class,
@@ -2179,6 +2320,24 @@ Route::prefix("vendor-console")->middleware(["auth", "vendor.authenticate"])->gr
 
     /*
     |--------------------------------------------------------------------------
+    | Vendor Business Config Routes
+    |--------------------------------------------------------------------------
+    | Rutas para la configuración del negocio a nivel de vendor
+    */
+    Route::prefix("business")->group(function () {
+        Route::get("/", [
+            \App\Http\Controllers\Vendor\VendorBusinessController::class,
+            "show",
+        ])->name("vendor.console.business.show");
+
+        Route::put("/", [
+            \App\Http\Controllers\Vendor\VendorBusinessController::class,
+            "update",
+        ])->name("vendor.console.business.update");
+    });
+
+    /*
+    |--------------------------------------------------------------------------
     | AI Simulator Routes
     |--------------------------------------------------------------------------|
     | Rutas para el simulador de AI Agent con verificación de límites del plan
@@ -2248,6 +2407,61 @@ Route::prefix("vendor-console")->middleware(["auth", "vendor.authenticate"])->gr
             \App\Http\Controllers\Dashboard\AgentTestController::class,
             "clearSession",
         ])->name("vendor.agent.test.clear");
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Credit & Storage Routes
+    |--------------------------------------------------------------------------
+    | Rutas para gestión de crédito prepago y almacenamiento
+    */
+    Route::prefix("credit")->group(function () {
+        Route::get("/", [
+            \App\Http\Controllers\Vendor\CreditController::class,
+            "show",
+        ])->name("vendor.credit.show");
+
+        Route::get("/add", [
+            \App\Http\Controllers\Vendor\CreditController::class,
+            "showAddCredit",
+        ])->name("vendor.credit.add");
+
+        Route::post("/add", [
+            \App\Http\Controllers\Vendor\CreditController::class,
+            "addCredit",
+        ])->name("vendor.credit.add.process");
+
+        Route::get("/history", [
+            \App\Http\Controllers\Vendor\CreditController::class,
+            "history",
+        ])->name("vendor.credit.history");
+    });
+
+    Route::prefix("storage")->group(function () {
+        Route::get("/", [
+            \App\Http\Controllers\Vendor\StorageController::class,
+            "show",
+        ])->name("vendor.storage.show");
+
+        Route::get("/subscribe/{plan}", [
+            \App\Http\Controllers\Vendor\StorageController::class,
+            "showSubscribe",
+        ])->name("vendor.storage.subscribe.show");
+
+        Route::post("/subscribe", [
+            \App\Http\Controllers\Vendor\StorageController::class,
+            "subscribe",
+        ])->name("vendor.storage.subscribe");
+
+        Route::post("/cancel", [
+            \App\Http\Controllers\Vendor\StorageController::class,
+            "cancel",
+        ])->name("vendor.storage.cancel");
+
+        Route::get("/history", [
+            \App\Http\Controllers\Vendor\StorageController::class,
+            "history",
+        ])->name("vendor.storage.history");
     });
 });
 

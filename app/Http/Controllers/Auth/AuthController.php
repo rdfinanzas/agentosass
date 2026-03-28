@@ -278,25 +278,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Show the registration view
+     * Show the simple registration view (email/password + social buttons).
      */
     public function registrationPage()
     {
-        // Get plans from config and combine them for the view
-        $plans = [
-            'free' => config('lw-plans.free'),
-        ];
-
-        $paidPlans = config('lw-plans.paid', []);
-        if (!empty($paidPlans)) {
-            foreach ($paidPlans as $planId => $planConfig) {
-                if (isset($planConfig['enabled']) && $planConfig['enabled']) {
-                    $plans[$planId] = $planConfig;
-                }
-            }
-        }
-
-        return view('auth.register', compact('plans'));
+        return view('auth.register-simple');
     }
 
     /**
@@ -305,6 +291,128 @@ class AuthController extends Controller
     public function showRegistrationForm()
     {
         return $this->registrationPage();
+    }
+
+    /**
+     * Process simple registration (email/password only).
+     * Stores data in session and redirects to complete registration.
+     */
+    public function registerSimple(Request $request)
+    {
+        if (!getAppSettings('enable_vendor_registration')) {
+            return back()
+                ->with([
+                    'error' => 'true',
+                    'message' => __tr('Vendor Registrations are closed now.'),
+                ]);
+        }
+
+        $data = $request->validate([
+            'email' => ['required', 'email', 'unique:users,email'],
+            'password' => ['required', 'min:6', 'confirmed'],
+        ]);
+
+        // Store email in session for complete registration
+        session([
+            'registration_email' => $data['email'],
+            'registration_password' => $data['password'],
+        ]);
+
+        return redirect()->route('auth.register.complete');
+    }
+
+    /**
+     * Show the complete registration form.
+     */
+    public function showCompleteRegistrationForm()
+    {
+        if (!session('registration_email') && !session('social_user')) {
+            return redirect()->route('auth.register');
+        }
+
+        return view('auth.register-complete');
+    }
+
+    /**
+     * Process complete registration (creates user, vendor, and credit).
+     */
+    public function registerComplete(Request $request)
+    {
+        if (!getAppSettings('enable_vendor_registration')) {
+            return back()
+                ->with([
+                    'error' => 'true',
+                    'message' => __tr('Vendor Registrations are closed now.'),
+                ]);
+        }
+
+        // Check if coming from social login or email registration
+        $isSocial = session('social_user') !== null;
+
+        $data = $request->validate([
+            'vendor_title' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'unique:users,username'],
+            'first_name' => ['required'],
+            'last_name' => ['required'],
+            'mobile_number' => ['nullable'],
+        ]);
+
+        if ($isSocial) {
+            // Social login flow
+            $socialUser = session('social_user');
+            $registrationData = array_merge($data, [
+                'email' => $socialUser['email'],
+                'password' => \Illuminate\Support\Str::random(16),
+                'provider' => $socialUser['provider'],
+                "{$socialUser['provider']}_id" => $socialUser['id'],
+                'avatar' => $socialUser['avatar'],
+                'plan' => 'free',
+            ]);
+
+            $processReaction = $this->authService->registerSocialUser($registrationData);
+
+            if ($processReaction['success']) {
+                session()->forget('social_user');
+                return redirect()->route('vendor.console')
+                    ->with([
+                        'success' => 'true',
+                        'message' => __tr('Your account has been created successfully'),
+                    ]);
+            }
+        } else {
+            // Email registration flow
+            $email = session('registration_email');
+            $password = session('registration_password');
+
+            if (!$email || !$password) {
+                return redirect()->route('auth.register');
+            }
+
+            $registrationData = array_merge($data, [
+                'email' => $email,
+                'password' => $password,
+                'password_confirmation' => $password,
+                'plan' => 'free',
+            ]);
+
+            $processReaction = $this->authService->register($registrationData);
+
+            if ($processReaction['success']) {
+                session()->forget(['registration_email', 'registration_password']);
+                return redirect()->route('vendor.console')
+                    ->with([
+                        'success' => 'true',
+                        'message' => __tr('Your account has been created successfully'),
+                    ]);
+            }
+        }
+
+        return back()
+            ->withInput()
+            ->with([
+                'error' => 'true',
+                'message' => $processReaction['message'] ?? __tr('Something went wrong'),
+            ]);
     }
 
     /**
@@ -334,7 +442,8 @@ class AuthController extends Controller
         $processReaction = $this->authService->register($data);
 
         if ($processReaction['success']) {
-            return redirect()->route('auth.login')
+            // User is already logged in by AuthService, redirect to vendor console
+            return redirect()->route('vendor.console')
                 ->with([
                     'success' => 'true',
                     'message' => __tr('Your account has been created successfully'),

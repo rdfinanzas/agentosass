@@ -60,26 +60,25 @@
                 <hr class="m-0">
                 <div class="card-footer text-center">
                     <!-- social login links -->
-                    @if(getAppSettings('allow_google_login'))
-                    <a href="<?= route('login.google') ?>" class="btn btn-google btn-user btn-block">
-                        <i class="fab fa-google fa-fw"></i> <?= __tr('Continue with Google')  ?>
+                    <div class="mb-3">
+                        <p class="text-muted">{{ __tr('Or login with') }}</p>
+                    </div>
+                    <a href="{{ route('login.google') }}" class="btn btn-google btn-user btn-block mb-2">
+                        <i class="fab fa-google fa-fw"></i> {{ __tr('Continue with Google') }}
                     </a>
-                    @endif
-                    @if(getAppSettings('allow_facebook_login'))
-                    <a href="<?= route('login.facebook') ?>" class="btn btn-facebook btn-user btn-block">
-                        <i class="fab fa-facebook-f fa-fw"></i> <?= __tr('Continue with Facebook')  ?>
+                    <a href="{{ route('login.facebook') }}" class="btn btn-facebook btn-user btn-block mb-3">
+                        <i class="fab fa-facebook-f fa-fw"></i> {{ __tr('Continue with Facebook') }}
                     </a>
-                    @endif
+                    <hr class="my-3">
                     @if(getAppSettings('enable_vendor_registration'))
-                    <!-- social login links -->
-                    <div class="mb-3 mt-5 text-dark">
+                    <div class="mb-3 mt-2 text-dark">
                         {{  __tr('If you don\'t have an Account yet? Create One! Its Free!!') }}
                     </div>
                     <a href="{{ route('auth.register') }}" class="btn btn-lg btn-warning">
                         {{ __tr('Create New Account') }}
                     </a>
                     @elseif(getAppSettings('message_for_disabled_registration'))
-                    <div class="mb-3 mt-5">
+                    <div class="mb-3 mt-2">
                         {{  __tr('Want to create New Account?') }}
                     </div>
                     <a href="{{ route('auth.register') }}" class="btn btn-lg btn-warning">

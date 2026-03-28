@@ -459,6 +459,7 @@ if (! function_exists('__yesset')) {
             'random' => false,
             'prevent_exception' => false,
             'multiple_extensions' => false,
+            'defer' => false,
         ], $options);
 
         $filesString = '';
@@ -490,10 +491,11 @@ if (! function_exists('__yesset')) {
                     $jsItemTOMatch = '.js';
                 }
 
+                $deferAttr = $options['defer'] ? ' defer' : '';
                 switch ($fileExt) {
                     case 'js':
                     case '.js':
-                        $filesString .= '<script type="text/javascript" src="' . $fileString . '"></script>' . PHP_EOL;
+                        $filesString .= '<script type="text/javascript" src="' . $fileString . '"' . $deferAttr . '></script>' . PHP_EOL;
                         break;
                     case 'css':
                         $filesString .= '<link rel="stylesheet" type="text/css" href="' . $fileString . '"/>' . PHP_EOL;
@@ -588,6 +590,31 @@ if (! function_exists('getUserAppTheme')) {
     function getUserAppTheme()
     {
         return 'light';
+    }
+}
+
+if (! function_exists('hasVendorCredit')) {
+    /**
+     * Check if vendor has sufficient credit
+     *
+     * @param  float  $amount
+     * @param  int|null  $vendorId
+     * @return bool
+     */
+    function hasVendorCredit($amount = 0.01, $vendorId = null)
+    {
+        if (!$vendorId) {
+            $vendorId = getVendorId();
+        }
+
+        if (!$vendorId) {
+            return false;
+        }
+
+        $creditService = app(\App\Services\VendorCreditService::class);
+        $vendor = \App\Models\Vendor::find($vendorId);
+
+        return $vendor && $creditService->hasBalance($vendor, $amount);
     }
 }
 
@@ -1080,7 +1107,7 @@ if (! function_exists('markAsActiveLink')) {
 
 if (! function_exists('getPendingSubscriptionCount')) {
     /**
-     * Get count of pending subscriptions
+     * Get count of pending subscriptions (legacy - no longer used with credit system)
      *
      * @return int
      */
@@ -1090,7 +1117,8 @@ if (! function_exists('getPendingSubscriptionCount')) {
             if (!hasCentralAccess()) {
                 return 0;
             }
-            return \App\Models\ManualSubscription::where('status', 'pending')->count();
+            // Credit system doesn't have pending subscriptions
+            return 0;
         });
     }
 }
@@ -1205,21 +1233,39 @@ if (! function_exists('getListOfPermissions')) {
 
 if (! function_exists('getVendorCurrentActiveSubscription')) {
     /**
-     * Get vendor's current active subscription
+     * Get vendor's credit balance (replaces old subscription check)
      *
      * @param  int  $vendorId
-     * @return \App\Models\ManualSubscription|null
+     * @return \App\Models\VendorCredit|null
      */
     function getVendorCurrentActiveSubscription($vendorId)
     {
-        return viaFlashCache('current_user_active_subscription_vendor_' . $vendorId, function () use (&$vendorId) {
-            // For now, only check manual subscription
-            // Stripe subscriptions table schema may be different
-            return \App\Models\ManualSubscription::where([
-                'vendors__id' => $vendorId,
-                'status' => 'active'
-            ])->first();
+        return viaFlashCache('current_user_credit_vendor_' . $vendorId, function () use (&$vendorId) {
+            return \App\Models\VendorCredit::where('vendors__id', $vendorId)->first();
         });
+    }
+}
+
+if (! function_exists('getVendorCreditBalance')) {
+    /**
+     * Get vendor's current credit balance
+     *
+     * @param  int|null  $vendorId
+     * @return float
+     */
+    function getVendorCreditBalance($vendorId = null)
+    {
+        if (!$vendorId) {
+            $vendorId = getVendorId();
+        }
+
+        if (!$vendorId) {
+            return 0.00;
+        }
+
+        $credit = \App\Models\VendorCredit::where('vendors__id', $vendorId)->first();
+
+        return $credit ? $credit->balance : 0.00;
     }
 }
 

@@ -117,7 +117,11 @@
                         </div>
                         <!-- Plan Selection -->
                         <div class="my-4">
-                            <h5 class="text-white text-center mb-3">{{ __('Choose your plan') }}</h5>
+                            <h5 class="text-white text-center mb-3">{{ __('Plan Reference') }}</h5>
+                            <p class="text-white text-center small mb-3">
+                                <i class="fas fa-info-circle"></i>
+                                {{ __('Your account will start with $5 credit. You can add more credit anytime.') }}
+                            </p>
                             <div class="row">
                                 @foreach($plans as $planId => $plan)
                                 <div class="col-md-4 mb-3">
@@ -225,18 +229,17 @@
                 <hr class="m-0">
                 <div class="card-footer text-center">
                     <!-- social login links -->
-                    @if(getAppSettings('allow_google_login'))
-                    <a href="<?= route('login.google') ?>" class="btn btn-google btn-user btn-block">
-                        <i class="fab fa-google fa-fw"></i> <?= __tr('Continue with Google')  ?>
+                    <div class="mb-3">
+                        <p class="text-muted">{{ __tr('Or register with') }}</p>
+                    </div>
+                    <a href="{{ route('login.google') }}" class="btn btn-google btn-user btn-block mb-2">
+                        <i class="fab fa-google fa-fw"></i> {{ __tr('Continue with Google') }}
                     </a>
-                    @endif
-                    @if(getAppSettings('allow_facebook_login'))
-                    <a href="<?= route('login.facebook') ?>" class="btn btn-facebook btn-user btn-block">
-                        <i class="fab fa-facebook-f fa-fw"></i> <?= __tr('Continue with Facebook')  ?>
+                    <a href="{{ route('login.facebook') }}" class="btn btn-facebook btn-user btn-block mb-3">
+                        <i class="fab fa-facebook-f fa-fw"></i> {{ __tr('Continue with Facebook') }}
                     </a>
-                    @endif
-                    <!-- social login links -->
-                    <div class="mb-3 mt-5">
+                    <hr class="my-3">
+                    <div class="mb-3">
                         {{ __tr('Already have an Account?') }}
                     </div>
                     <a href="{{ route('auth.login') }}" class="btn btn-lg btn-warning">
