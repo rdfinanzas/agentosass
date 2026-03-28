@@ -18,25 +18,41 @@
 </li>
 
 <li class="nav-item">
-    <a class="nav-link" href="#lwSubscriptionSubMenu" data-toggle="collapse" role="button"
-        aria-expanded="true" aria-controls="lwSubscriptionSubMenu">
-        <i class="fa fa-user-tag text-dark"></i>
-        <span class="nav-link-text">{{ __tr('Subscriptions') }}</span>
+    <a class="nav-link" href="#lwBillingSubMenu" data-toggle="collapse" role="button"
+        aria-expanded="true" aria-controls="lwBillingSubMenu">
+        <i class="fa fa-credit-card text-dark"></i>
+        <span class="nav-link-text">{{ __tr('Billing & Credits') }}</span>
     </a>
-    <div class="collapse show lw-expandable-nav" id="lwSubscriptionSubMenu">
+    <div class="collapse show lw-expandable-nav" id="lwBillingSubMenu">
         <ul class="nav nav-sm flex-column">
-            <li class="nav-item {{ markAsActiveLink('central.subscriptions') }}">
-                <a class="nav-link" href="{{ route('central.subscriptions') }}">
-                    <i class="fa fa-sync-alt"></i> {{ __tr('Auto') }}
+            <li class="nav-item {{ markAsActiveLink('central.billing.credit-pricing') }}">
+                <a class="nav-link" href="{{ route('central.billing.credit-pricing') }}">
+                    <i class="fa fa-dollar-sign"></i> {{ __tr('Credit Pricing') }}
                 </a>
             </li>
-            <li
-                class="nav-item {{ markAsActiveLink('central.subscription.manual_subscription.read.list_view') }}">
-                <a class="nav-link"
-                    href="{{ route('central.subscription.manual_subscription.read.list_view') }}">
-                    <i class="fa fa-user-tag"></i> {{ __tr('Manual/Prepaid') }}
-                    @if(getPendingSubscriptionCount())<span class="badge badge-danger ml-2">{{
-                    getPendingSubscriptionCount() }}</span> @endif
+            <li class="nav-item {{ markAsActiveLink('central.billing.payment-gateways') }}">
+                <a class="nav-link" href="{{ route('central.billing.payment-gateways') }}">
+                    <i class="fa fa-credit-card"></i> {{ __tr('Payment Gateways') }}
+                </a>
+            </li>
+            <li class="nav-item {{ markAsActiveLink('central.billing.credit-tracking') }}">
+                <a class="nav-link" href="{{ route('central.billing.credit-tracking') }}">
+                    <i class="fa fa-chart-line"></i> {{ __tr('Credit Tracking') }}
+                </a>
+            </li>
+            <li class="nav-item {{ markAsActiveLink('central.billing.storage-plans') }}">
+                <a class="nav-link" href="{{ route('central.billing.storage-plans') }}">
+                    <i class="fa fa-hdd"></i> {{ __tr('Storage Plans') }}
+                </a>
+            </li>
+            <li class="nav-item {{ markAsActiveLink('central.billing.profit-reports') }}">
+                <a class="nav-link" href="{{ route('central.billing.profit-reports') }}">
+                    <i class="fa fa-chart-pie"></i> {{ __tr('Profit Reports') }}
+                </a>
+            </li>
+            <li class="nav-item {{ markAsActiveLink('central.billing.ai-models') }}">
+                <a class="nav-link" href="{{ route('central.billing.ai-models.index') }}">
+                    <i class="fa fa-brain"></i> {{ __tr('AI Models') }}
                 </a>
             </li>
         </ul>

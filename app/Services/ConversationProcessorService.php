@@ -7,6 +7,10 @@ use App\Models\MessengerContact;
 use App\Models\InstagramMessageLog;
 use App\Models\MessengerMessageLog;
 use App\Models\VendorSettings;
+use App\Services\AI\VisionPreprocessorService;
+use App\Services\AI\AudioPreprocessorService;
+use App\Services\AI\DocumentPreprocessorService;
+use App\Services\AI\ModelSelectorService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
@@ -16,6 +20,7 @@ use Carbon\Carbon;
  *
  * Procesa mensajes entrantes desde webhooks de Instagram y Messenger.
  * Guarda los mensajes en la base de datos y dispara respuestas del IA Agent si está configurado.
+ * Soporta procesamiento multimodal (imágenes, audio, documentos).
  *
  * @package App\Services
  */
@@ -23,13 +28,25 @@ class ConversationProcessorService
 {
     protected AgentEngineService $agentEngineService;
     protected MetaPlatformService $metaPlatformService;
+    protected VisionPreprocessorService $visionPreprocessor;
+    protected AudioPreprocessorService $audioPreprocessor;
+    protected DocumentPreprocessorService $documentPreprocessor;
+    protected ModelSelectorService $modelSelector;
 
     public function __construct(
         AgentEngineService $agentEngineService,
-        MetaPlatformService $metaPlatformService
+        MetaPlatformService $metaPlatformService,
+        VisionPreprocessorService $visionPreprocessor,
+        AudioPreprocessorService $audioPreprocessor,
+        DocumentPreprocessorService $documentPreprocessor,
+        ModelSelectorService $modelSelector
     ) {
         $this->agentEngineService = $agentEngineService;
         $this->metaPlatformService = $metaPlatformService;
+        $this->visionPreprocessor = $visionPreprocessor;
+        $this->audioPreprocessor = $audioPreprocessor;
+        $this->documentPreprocessor = $documentPreprocessor;
+        $this->modelSelector = $modelSelector;
     }
 
     /**
@@ -103,8 +120,9 @@ class ConversationProcessorService
         // Guardar el mensaje en el log
         $this->saveInstagramMessage($messageData, $contact->id, $vendorId);
 
-        // Disparar respuesta del IA Agent si está configurado
-        $aiResponse = $this->triggerAiAgentResponse($contact->id, 'instagram', $vendorId, $messageText);
+        // Disparar respuesta del IA Agent si está configurado (con procesamiento multimodal)
+        $attachments = $messageData['attachments'] ?? [];
+        $aiResponse = $this->triggerAiAgentResponse($contact->id, 'instagram', $vendorId, $messageText, $attachments);
 
         return [
             'success' => true,
@@ -136,8 +154,9 @@ class ConversationProcessorService
         // Guardar el mensaje en el log
         $this->saveMessengerMessage($messageData, $contact->id, $vendorId);
 
-        // Disparar respuesta del IA Agent si está configurado
-        $aiResponse = $this->triggerAiAgentResponse($contact->id, 'messenger', $vendorId, $messageText);
+        // Disparar respuesta del IA Agent si está configurado (con procesamiento multimodal)
+        $attachments = $messageData['attachments'] ?? [];
+        $aiResponse = $this->triggerAiAgentResponse($contact->id, 'messenger', $vendorId, $messageText, $attachments);
 
         return [
             'success' => true,
@@ -329,15 +348,225 @@ class ConversationProcessorService
     }
 
     /**
+     * Procesa adjuntos multimedia y genera contexto enriquecido
+     *
+     * @param array $attachments Lista de adjuntos del mensaje
+     * @param int $vendorId ID del vendor
+     * @return array Contexto enriquecido con descripciones de los adjuntos
+     */
+    protected function processAttachments(array $attachments, int $vendorId): array
+    {
+        $context = [
+            'has_attachments' => false,
+            'attachments_context' => '',
+            'processed_attachments' => [],
+        ];
+
+        if (empty($attachments)) {
+            return $context;
+        }
+
+        $context['has_attachments'] = true;
+        $descriptions = [];
+
+        foreach ($attachments as $index => $attachment) {
+            $type = $attachment['type'] ?? null;
+            $url = $attachment['payload']['url'] ?? null;
+
+            if (!$url) {
+                continue;
+            }
+
+            try {
+                $processed = $this->processAttachmentByType($type, $url, $vendorId);
+                
+                if ($processed['success']) {
+                    $descriptions[] = $this->formatAttachmentDescription($index + 1, $type, $processed);
+                    $context['processed_attachments'][] = $processed;
+                } else {
+                    Log::warning('ConversationProcessor: Failed to process attachment', [
+                        'vendor_id' => $vendorId,
+                        'type' => $type,
+                        'url' => $url,
+                        'error' => $processed['error'] ?? 'Unknown error',
+                    ]);
+                    $descriptions[] = "[Adjunto " . ($index + 1) . ": No se pudo procesar]";
+                }
+            } catch (\Exception $e) {
+                Log::error('ConversationProcessor: Error processing attachment', [
+                    'vendor_id' => $vendorId,
+                    'type' => $type,
+                    'url' => $url,
+                    'error' => $e->getMessage(),
+                ]);
+                $descriptions[] = "[Adjunto " . ($index + 1) . ": Error de procesamiento]";
+            }
+        }
+
+        if (!empty($descriptions)) {
+            $context['attachments_context'] = "\n\n--- Adjuntos ---\n" . implode("\n", $descriptions);
+        }
+
+        return $context;
+    }
+
+    /**
+     * Procesa un adjunto según su tipo
+     *
+     * @param string|null $type Tipo de adjunto (image, audio, video, file)
+     * @param string $url URL del adjunto
+     * @param int $vendorId ID del vendor
+     * @return array Resultado del procesamiento
+     */
+    protected function processAttachmentByType(?string $type, string $url, int $vendorId): array
+    {
+        // Descargar el archivo temporalmente
+        $tempPath = $this->downloadAttachment($url);
+
+        if (!$tempPath) {
+            return ['success' => false, 'error' => 'Failed to download attachment'];
+        }
+
+        try {
+            $result = match ($type) {
+                'image' => $this->visionPreprocessor->process($tempPath, [
+                    'prompt' => 'Describe esta imagen en detalle para un asistente virtual.',
+                ]),
+                'audio' => $this->audioPreprocessor->process($tempPath, [
+                    'language' => null, // Auto-detectar
+                ]),
+                'video' => [
+                    'success' => true,
+                    'description' => '[Video adjunto - no se puede procesar contenido visual]',
+                ],
+                'file' => $this->documentPreprocessor->process($tempPath, [
+                    'max_length' => 5000, // Limitar a 5000 caracteres
+                ]),
+                default => ['success' => false, 'error' => 'Unknown attachment type: ' . $type],
+            };
+
+            // Agregar información del tipo
+            $result['attachment_type'] = $type;
+
+            return $result;
+
+        } finally {
+            // Limpiar archivo temporal
+            if (file_exists($tempPath)) {
+                unlink($tempPath);
+            }
+        }
+    }
+
+    /**
+     * Descarga un adjunto desde URL a archivo temporal
+     *
+     * @param string $url URL del adjunto
+     * @return string|null Path del archivo temporal o null si falla
+     */
+    protected function downloadAttachment(string $url): ?string
+    {
+        try {
+            $tempPath = tempnam(sys_get_temp_dir(), 'attachment_');
+            $content = file_get_contents($url);
+
+            if ($content === false) {
+                return null;
+            }
+
+            file_put_contents($tempPath, $content);
+            return $tempPath;
+
+        } catch (\Exception $e) {
+            Log::error('ConversationProcessor: Failed to download attachment', [
+                'url' => $url,
+                'error' => $e->getMessage(),
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * Formatea la descripción de un adjunto para el contexto
+     *
+     * @param int $number Número del adjunto
+     * @param string $type Tipo de adjunto
+     * @param array $processed Datos del procesamiento
+     * @return string Descripción formateada
+     */
+    protected function formatAttachmentDescription(int $number, string $type, array $processed): string
+    {
+        $typeLabels = [
+            'image' => 'Imagen',
+            'audio' => 'Audio',
+            'video' => 'Video',
+            'file' => 'Documento',
+        ];
+
+        $label = $typeLabels[$type] ?? 'Archivo';
+        $description = '';
+
+        switch ($type) {
+            case 'image':
+                $description = $processed['description'] ?? 'Sin descripción';
+                return "Adjunto {$number} ({$label}): {$description}";
+
+            case 'audio':
+                $transcription = $processed['transcription'] ?? 'Sin transcripción';
+                $language = $processed['language'] ?? 'desconocido';
+                return "Adjunto {$number} ({$label} - idioma: {$language}): {$transcription}";
+
+            case 'file':
+                $content = $processed['content'] ?? 'Sin contenido extraído';
+                $docType = $processed['document_type'] ?? 'desconocido';
+                // Truncar si es muy largo
+                if (strlen($content) > 500) {
+                    $content = substr($content, 0, 500) . '... [truncado]';
+                }
+                return "Adjunto {$number} ({$label} - {$docType}):\n{$content}";
+
+            case 'video':
+                return "Adjunto {$number} ({$label}): {$processed['description']}";
+
+            default:
+                return "Adjunto {$number} ({$label}): No procesado";
+        }
+    }
+
+    /**
+     * Construye el mensaje enriquecido con contexto de adjuntos
+     *
+     * @param string|null $userMessage Mensaje original del usuario
+     * @param array $attachmentContext Contexto de los adjuntos procesados
+     * @return string Mensaje enriquecido
+     */
+    protected function buildEnrichedMessage(?string $userMessage, array $attachmentContext): string
+    {
+        $message = $userMessage ?? '';
+
+        if ($attachmentContext['has_attachments'] && !empty($attachmentContext['attachments_context'])) {
+            // Si el usuario no escribió texto pero envió adjuntos
+            if (empty(trim($message))) {
+                $message = "[El usuario ha enviado adjuntos sin mensaje de texto]";
+            }
+
+            $message .= $attachmentContext['attachments_context'];
+        }
+
+        return $message;
+    }
+
+    /**
      * Dispara una respuesta del IA Agent si está configurado
      *
      * @param int $contactId ID del contacto
      * @param string $channel Canal: 'instagram' | 'messenger'
      * @param int $vendorId ID del vendor
      * @param string|null $userMessage Mensaje del usuario (opcional)
+     * @param array $attachments Adjuntos del mensaje (opcional)
      * @return array|null Respuesta del IA Agent o null si no está configurado
      */
-    public function triggerAiAgentResponse(int $contactId, string $channel, int $vendorId, ?string $userMessage = null): ?array
+    public function triggerAiAgentResponse(int $contactId, string $channel, int $vendorId, ?string $userMessage = null, array $attachments = []): ?array
     {
         try {
             // Verificar si el vendor tiene AI Agents habilitados
@@ -353,11 +582,24 @@ class ConversationProcessorService
                 return null;
             }
 
+            // Procesar adjuntos si existen
+            $attachmentContext = $this->processAttachments($attachments, $vendorId);
+
+            // Construir mensaje enriquecido
+            $enrichedMessage = $this->buildEnrichedMessage($userMessage, $attachmentContext);
+
+            Log::info('ConversationProcessor: Processing message with AI', [
+                'vendor_id' => $vendorId,
+                'contact_id' => $contactId,
+                'channel' => $channel,
+                'has_attachments' => $attachmentContext['has_attachments'],
+                'message_length' => strlen($enrichedMessage),
+            ]);
+
             // Procesar el mensaje con el Agent Engine
-            // Usamos el contact_id como identificador del contacto
             $result = $this->agentEngineService->processMessage(
                 vendorId: $vendorId,
-                userMessage: $userMessage ?? '',
+                userMessage: $enrichedMessage,
                 contactId: (string) $contactId,
                 sessionId: "{$channel}_{$contactId}"
             );
@@ -387,6 +629,7 @@ class ConversationProcessorService
             return [
                 'success' => true,
                 'response' => $aiResponseText,
+                'processed_attachments' => $attachmentContext['processed_attachments'] ?? [],
             ];
 
         } catch (\Exception $e) {

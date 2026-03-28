@@ -6,6 +6,7 @@ use App\Models\AiAgent;
 use App\Models\AiAgentConversation;
 use App\Services\AI\PromptLayerBuilderService;
 use App\Services\AI\DefaultToolsService;
+use App\Services\AI\NativeToolsService;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -24,6 +25,7 @@ class WorkflowOrchestratorService
     protected CustomerProfileService $customerProfileService;
     protected IndustryToolService $industryToolService;
     protected DefaultToolsService $defaultToolsService;
+    protected NativeToolsService $nativeToolsService;
 
     public function __construct(
         PromptLayerBuilderService $promptLayerBuilder,
@@ -31,7 +33,8 @@ class WorkflowOrchestratorService
         ConversationStateService $conversationStateService,
         CustomerProfileService $customerProfileService,
         IndustryToolService $industryToolService,
-        DefaultToolsService $defaultToolsService
+        DefaultToolsService $defaultToolsService,
+        NativeToolsService $nativeToolsService
     ) {
         $this->promptLayerBuilder = $promptLayerBuilder;
         $this->aiAgentService = $aiAgentService;
@@ -39,6 +42,7 @@ class WorkflowOrchestratorService
         $this->customerProfileService = $customerProfileService;
         $this->industryToolService = $industryToolService;
         $this->defaultToolsService = $defaultToolsService;
+        $this->nativeToolsService = $nativeToolsService;
     }
 
     /**
@@ -131,11 +135,15 @@ class WorkflowOrchestratorService
     {
         $tools = [];
 
-        // 1. Herramientas específicas de la industria
+        // 1. Herramientas NATIVAS del sistema (basado en enabled_tools y role_type)
+        $nativeTools = $this->nativeToolsService->getNativeToolsForAgent($agent);
+        $tools = array_merge($tools, $nativeTools);
+
+        // 2. Herramientas específicas de la industria (legacy - compatibilidad)
         $industryTools = $this->industryToolService->getToolsForIndustry($agent->industry_type);
         $tools = array_merge($tools, $industryTools);
 
-        // 2. Herramientas del agente (tool_apis)
+        // 3. Herramientas del agente (tool_apis) - personalizadas vía API
         if (!empty($agent->tool_apis) && is_array($agent->tool_apis)) {
             foreach ($agent->tool_apis as $toolName => $toolConfig) {
                 if (!empty($toolConfig['enabled'])) {
@@ -148,7 +156,7 @@ class WorkflowOrchestratorService
             }
         }
 
-        // 3. Herramientas de fallback si están configuradas
+        // 4. Herramientas de fallback si están configuradas
         if ($agent->hasFallbackTool('quick_schedule')) {
             $tools[] = [
                 'name' => 'quick_schedule',
@@ -172,6 +180,14 @@ class WorkflowOrchestratorService
                 'type' => 'fallback',
             ];
         }
+
+        Log::info('WorkflowOrchestratorService::loadAgentTools', [
+            'agent_id' => $agent->id,
+            'native_tools_count' => count($nativeTools),
+            'industry_tools_count' => count($industryTools),
+            'fallback_tools_count' => count(array_filter($tools, fn($t) => ($t['type'] ?? '') === 'fallback')),
+            'total_tools_count' => count($tools),
+        ]);
 
         return $tools;
     }

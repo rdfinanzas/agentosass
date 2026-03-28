@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Models\Vendor;
+use App\Services\AI\VisionPreprocessorService;
+use App\Services\AI\AudioPreprocessorService;
+use App\Services\AI\DocumentPreprocessorService;
+use App\Services\AI\ModelSelectorService;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 
@@ -28,6 +32,23 @@ class AppServiceProvider extends ServiceProvider
         if (file_exists(app_path('Helpers/functions.php'))) {
             require_once app_path('Helpers/functions.php');
         }
+
+        // Register AI Preprocessor Services
+        $this->app->singleton(ModelSelectorService::class, function ($app) {
+            return new ModelSelectorService();
+        });
+
+        $this->app->singleton(VisionPreprocessorService::class, function ($app) {
+            return new VisionPreprocessorService($app->make(ModelSelectorService::class));
+        });
+
+        $this->app->singleton(AudioPreprocessorService::class, function ($app) {
+            return new AudioPreprocessorService($app->make(ModelSelectorService::class));
+        });
+
+        $this->app->singleton(DocumentPreprocessorService::class, function ($app) {
+            return new DocumentPreprocessorService($app->make(ModelSelectorService::class));
+        });
     }
 
     /**

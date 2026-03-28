@@ -45,14 +45,33 @@ class IndustryType extends Model
 
     /**
      * Obtener todos los tipos como array [name_key => display_name]
+     * UNIFIED: Usa SystemAiConfigService como fuente principal
      */
     public static function getAsOptions(): array
     {
-        return self::active()
-            ->ordered()
-            ->get()
-            ->pluck('localizedName', 'name_key')
-            ->toArray();
+        try {
+            $service = app(\App\Services\SystemAiConfigService::class);
+            $industries = $service->getAvailableIndustries();
+
+            // Convertir formato [key => ['name' => ..., ...]] a [key => label]
+            $options = [];
+            foreach ($industries as $key => $industry) {
+                $options[$key] = $industry['name'] ?? $industry['display_name'] ?? $key;
+            }
+
+            return $options;
+        } catch (\Exception $e) {
+            // Fallback a tabla legacy por si falla el servicio
+            \Log::warning('SystemAiConfigService failed, using fallback for industry types', [
+                'error' => $e->getMessage()
+            ]);
+
+            return self::active()
+                ->ordered()
+                ->get()
+                ->pluck('localizedName', 'name_key')
+                ->toArray();
+        }
     }
 
     /**

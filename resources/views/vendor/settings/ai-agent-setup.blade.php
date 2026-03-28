@@ -1,11 +1,7 @@
 @extends('layouts.app', ['title' => __tr('AI Agent Setup')])
 
 @section('content')
-    @include('vendor.user.partials.header', [
-        'title' => __tr('AI Agent Setup'),
-        'description' => __tr('Configure your AI Agent settings'),
-        'class' => 'col-lg-12'
-    ])
+    @include('vendor.user.partials.header', ['title' => __tr('AI Agent Setup'), 'description' => __tr('Configure your AI Agent settings'), 'class' => 'col-lg-12'])
 
     <style>
         /* Bot type cards - Avatar style */
@@ -63,8 +59,17 @@
         }
 
         @keyframes pulse {
-            0%, 100% { transform: scale(1); opacity: 0.5; }
-            50% { transform: scale(1.1); opacity: 0.2; }
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.2;
+            }
         }
 
         .bot-type-card.selected {
@@ -129,8 +134,17 @@
         }
 
         @keyframes pulse-glow {
-            0%, 100% { transform: scale(1); opacity: 0.5; }
-            50% { transform: scale(1.1); opacity: 0.2; }
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.2;
+            }
         }
 
         .active-bot-status {
@@ -170,7 +184,11 @@
             height: 34px;
         }
 
-        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
 
         .slider {
             position: absolute;
@@ -196,51 +214,61 @@
             border-radius: 50%;
         }
 
-        input:checked + .slider { background-color: #28a745; }
-        input:focus + .slider { box-shadow: 0 0 1px #28a745; }
-        input:checked + .slider:before { transform: translateX(26px); }
+        input:checked+.slider {
+            background-color: #28a745;
+        }
+
+        input:focus+.slider {
+            box-shadow: 0 0 1px #28a745;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
     </style>
 
     <div class="row">
         <div class="col-lg-12">
             <!-- ALERTA DE DRAFTS PENDIENTES -->
             @if(count($pendingDrafts) > 0)
-            <div class="mb-4">
-                <h5 class="mb-3">
-                    <i class="fas fa-exclamation-circle text-warning"></i> 
-                    {{ __tr('Agentes sin terminar') }} 
-                    <span class="badge badge-warning">{{ count($pendingDrafts) }}</span>
-                </h5>
-                <div class="row">
-                    @foreach($pendingDrafts as $draft)
-                    <div class="col-md-6 col-lg-4 mb-3">
-                        <div class="card border-warning h-100 pending-draft-card" data-draft-id="{{ $draft['id'] }}">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="avatar rounded-circle bg-warning text-white mr-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-                                        <i class="fas fa-robot"></i>
+                <div class="mb-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-exclamation-circle text-warning"></i>
+                        {{ __tr('Agentes sin terminar') }}
+                        <span class="badge badge-warning">{{ count($pendingDrafts) }}</span>
+                    </h5>
+                    <div class="row">
+                        @foreach($pendingDrafts as $draft)
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card border-warning h-100 pending-draft-card" data-draft-id="{{ $draft['id'] }}">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="avatar rounded-circle bg-warning text-white mr-3"
+                                                style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="fas fa-robot"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">{{ $draft['agent_name'] ?: __tr('Agente sin nombre') }}</h6>
+                                                <small class="text-muted">{{ ucfirst($draft['industry']) }} •
+                                                    {{ $draft['time_ago'] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <a href="{{ route('vendor.ai-agent.create') }}?industry={{ $draft['industry'] }}"
+                                                class="btn btn-sm btn-success">
+                                                <i class="fas fa-play mr-1"></i> {{ __tr('Continuar') }}
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                onclick="discardPendingDraft({{ $draft['id'] }})">
+                                                <i class="fas fa-times mr-1"></i> {{ __tr('Descartar') }}
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <h6 class="mb-0">{{ $draft['agent_name'] ?: __tr('Agente sin nombre') }}</h6>
-                                        <small class="text-muted">{{ ucfirst($draft['industry']) }} • {{ $draft['time_ago'] }}</small>
-                                    </div>
-                                </div>
-                                <div class="d-flex justify-content-between">
-                                    <a href="{{ route('vendor.ai-agent.create') }}?industry={{ $draft['industry'] }}"
-                                    class="btn btn-sm btn-success">
-                                        <i class="fas fa-play mr-1"></i> {{ __tr('Continuar') }}
-                                    </a>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" 
-                                            onclick="discardPendingDraft({{ $draft['id'] }})">
-                                        <i class="fas fa-times mr-1"></i> {{ __tr('Descartar') }}
-                                    </button>
                                 </div>
                             </div>
-                        </div>
+                        @endforeach
                     </div>
-                    @endforeach
                 </div>
-            </div>
             @endif
 
             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -273,16 +301,20 @@
                                 <div class="card-body">
                                     <h6 class="mb-3">{{ __tr('Acciones Rápidas') }}</h6>
                                     <div class="d-grid gap-2">
-                                        <a href="{{ route('vendor.ai-agent-simulator.index') }}?agent_id={{ $activeAgent->id }}" class="btn btn-outline-warning">
+                                        <a href="{{ route('vendor.ai-agent-simulator.index') }}?agent_id={{ $activeAgent->id }}"
+                                            class="btn btn-outline-warning">
                                             <i class="fas fa-play-circle mr-2"></i> {{ __tr('Simular Agente') }}
                                         </a>
-                                        <a href="{{ route('vendor.ai-agent.analytics', $activeAgent->id) }}" class="btn btn-outline-primary">
+                                        <a href="{{ route('vendor.ai-agent.analytics', $activeAgent->id) }}"
+                                            class="btn btn-outline-primary">
                                             <i class="fas fa-chart-line mr-2"></i> {{ __tr('Analíticas') }}
                                         </a>
-                                        <a href="{{ route('vendor.ai-agent.channels.page', $activeAgent->id) }}" class="btn btn-outline-info">
+                                        <a href="{{ route('vendor.ai-agent.channels.page', $activeAgent->id) }}"
+                                            class="btn btn-outline-info">
                                             <i class="fas fa-plug mr-2"></i> {{ __tr('Canales') }}
                                         </a>
-                                        <a href="{{ route('vendor.ai-agent.edit', $activeAgent->id) }}" class="btn btn-outline-success">
+                                        <a href="{{ route('vendor.ai-agent.edit', $activeAgent->id) }}"
+                                            class="btn btn-outline-success">
                                             <i class="fas fa-cog mr-2"></i> {{ __tr('Configurar') }}
                                         </a>
                                     </div>
@@ -293,7 +325,8 @@
                         <div class="col-md-8">
                             <div class="card mb-3">
                                 <div class="card-header">
-                                    <h6 class="mb-0"><i class="fas fa-info-circle"></i> {{ __tr('Información del Agente') }}</h6>
+                                    <h6 class="mb-0"><i class="fas fa-info-circle"></i> {{ __tr('Información del Agente') }}
+                                    </h6>
                                 </div>
                                 <div class="card-body">
                                     <div class="row">
@@ -322,10 +355,10 @@
                                     </div>
 
                                     @if($activeAgent->description)
-                                    <div class="mt-3">
-                                        <small class="text-muted">{{ __tr('Descripción') }}</small>
-                                        <p class="mb-0">{{ $activeAgent->description }}</p>
-                                    </div>
+                                        <div class="mt-3">
+                                            <small class="text-muted">{{ __tr('Descripción') }}</small>
+                                            <p class="mb-0">{{ $activeAgent->description }}</p>
+                                        </div>
                                     @endif
                                 </div>
                             </div>
@@ -338,16 +371,17 @@
                                 <div class="card-body">
                                     @if($activeAgent->channels && $activeAgent->channels->count() > 0)
                                         @foreach($activeAgent->channels as $channel)
-                                        <span class="agent-channel-badge">
-                                            <i class="{{ $channel->getIcon() }} mr-1"></i>
-                                            {{ $channel->getChannelName() }}
-                                        </span>
+                                            <span class="agent-channel-badge">
+                                                <i class="{{ $channel->getIcon() }} mr-1"></i>
+                                                {{ $channel->getChannelName() }}
+                                            </span>
                                         @endforeach
                                     @else
-                                    <p class="text-muted mb-0">{{ __tr('No hay canales conectados aún.') }}</p>
-                                    <a href="{{ route('vendor.ai-agent.channels.page', $activeAgent->id) }}" class="btn btn-sm btn-primary mt-2">
-                                        <i class="fas fa-plus mr-1"></i> {{ __tr('Conectar Canal') }}
-                                    </a>
+                                        <p class="text-muted mb-0">{{ __tr('No hay canales conectados aún.') }}</p>
+                                        <a href="{{ route('vendor.ai-agent.channels.page', $activeAgent->id) }}"
+                                            class="btn btn-sm btn-primary mt-2">
+                                            <i class="fas fa-plus mr-1"></i> {{ __tr('Conectar Canal') }}
+                                        </a>
                                     @endif
                                 </div>
                             </div>
@@ -356,38 +390,39 @@
 
                     <!-- Other Agents -->
                     @if($agents->count() > 1)
-                    <div class="card mt-4">
-                        <div class="card-header">
-                            <h6 class="mb-0">{{ __tr('Otros Agentes') }} ({{ $agents->count() - 1 }})</h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                @foreach($agents->skip(1) as $agent)
-                                <div class="col-md-4 mb-3">
-                                    <div class="card h-100">
-                                        <div class="card-body text-center">
-                                            <div class="bot-avatar mb-2" style="width: 80px; height: 80px; font-size: 2.5rem;">
-                                                {{ $agent->industry_icon ?: '🤖' }}
-                                            </div>
-                                            <h6 class="mb-1">{{ $agent->name }}</h6>
-                                            <p class="text-muted small mb-2">{{ ucfirst($agent->industry_type) }}</p>
-                                            @if($agent->is_active)
-                                                <span class="badge badge-success mb-2">{{ __tr('Activo') }}</span>
-                                            @else
-                                                <span class="badge badge-secondary mb-2">{{ __tr('Inactivo') }}</span>
-                                            @endif
-                                            <div>
-                                                <a href="{{ route('vendor.ai-agent.edit', $agent->id) }}" class="btn btn-sm btn-outline-primary">
-                                                    {{ __tr('Configurar') }}
-                                                </a>
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">{{ __tr('Otros Agentes') }} ({{ $agents->count() - 1 }})</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    @foreach($agents->skip(1) as $agent)
+                                        <div class="col-md-4 mb-3">
+                                            <div class="card h-100">
+                                                <div class="card-body text-center">
+                                                    <div class="bot-avatar mb-2" style="width: 80px; height: 80px; font-size: 2.5rem;">
+                                                        {{ $agent->industry_icon ?: '🤖' }}
+                                                    </div>
+                                                    <h6 class="mb-1">{{ $agent->name }}</h6>
+                                                    <p class="text-muted small mb-2">{{ ucfirst($agent->industry_type) }}</p>
+                                                    @if($agent->is_active)
+                                                        <span class="badge badge-success mb-2">{{ __tr('Activo') }}</span>
+                                                    @else
+                                                        <span class="badge badge-secondary mb-2">{{ __tr('Inactivo') }}</span>
+                                                    @endif
+                                                    <div>
+                                                        <a href="{{ route('vendor.ai-agent.edit', $agent->id) }}"
+                                                            class="btn btn-sm btn-outline-primary">
+                                                            {{ __tr('Configurar') }}
+                                                        </a>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    @endforeach
                                 </div>
-                                @endforeach
                             </div>
                         </div>
-                    </div>
                     @endif
 
                     <!-- Botón para crear nuevo agente -->
@@ -413,7 +448,8 @@
                                         <div class="card bot-type-card text-center {{ $key === 'custom' ? 'border-dashed' : '' }}"
                                             onclick="selectIndustryAndCheckDraft('{{ $key }}', '{{ \Illuminate\Support\Str::ascii($industry['name'] ?? '') }}')">
                                             <div class="card-body">
-                                                <div class="bot-avatar" style="{{ $key === 'custom' ? 'background: #6c757d;' : '' }}">
+                                                <div class="bot-avatar"
+                                                    style="{{ $key === 'custom' ? 'background: #6c757d;' : '' }}">
                                                     {{ $industry['icon'] ?? '🔧' }}
                                                 </div>
                                                 <h3 class="mb-2">{{ __tr($industry['name']) }}</h3>
@@ -531,7 +567,7 @@
                         },
                         success: function () {
                             // Eliminar solo la card del draft específico
-                            $(`.pending-draft-card[data-draft-id="${draftId}"]`).fadeOut(function() {
+                            $(`.pending-draft-card[data-draft-id="${draftId}"]`).fadeOut(function () {
                                 $(this).remove();
                                 // Si no quedan más drafts, recargar la página
                                 if ($('.pending-draft-card').length === 0) {
@@ -546,7 +582,7 @@
                                 showConfirmButton: false
                             });
                         },
-                        error: function(xhr) {
+                        error: function (xhr) {
                             Swal.fire({
                                 title: '{{ __tr("Error") }}',
                                 text: xhr.responseJSON?.message || '{{ __tr("No se pudo eliminar el draft") }}',
@@ -559,4 +595,3 @@
         }
     </script>
 @endpush
-

@@ -17,7 +17,7 @@
         "gettext/php-scanner": "^2.0.1",
         "giggsey/libphonenumber-for-php": "^9.0.8",
         "google/apiclient": "^2.0",
-        "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/guzzle": "^7.10",
         "intervention/image": "^3.11.3",
         "laravel/cashier": "^15.7.0",
         "laravel/framework": "^12.0",

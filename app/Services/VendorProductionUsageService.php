@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Vendor;
 use App\Models\VendorProductionUsage;
 use App\Models\Subscription;
 use App\Models\ManualSubscription;
@@ -123,10 +124,35 @@ class VendorProductionUsageService
      * @param int $vendorId
      * @param int $tokensUsed
      * @param int $metaMessages
-     * @return void
+     * @param array $tokenBreakdown
+     * @param string $model
+     * @return bool
      */
-    public function trackConversation(int $vendorId, int $tokensUsed, int $metaMessages = 0): void
+    public function trackConversation(int $vendorId, int $tokensUsed, int $metaMessages = 0, array $tokenBreakdown = [], string $model = 'deepseek-chat'): bool
     {
+        $vendor = Vendor::find($vendorId);
+        if (!$vendor) {
+            Log::error('Vendor not found for tracking', ['vendor_id' => $vendorId]);
+            return false;
+        }
+
+        // Check if vendor has credit
+        $creditService = app(VendorCreditService::class);
+        if (!$creditService->hasBalance($vendor)) {
+            Log::warning('Vendor has no credit', ['vendor_id' => $vendorId]);
+            return false;
+        }
+
+        // Deduct credit for tokens used
+        $consumed = $creditService->consumeCredit($vendor, $tokensUsed, $tokenBreakdown, $model);
+        if (!$consumed) {
+            Log::warning('Failed to consume credit', [
+                'vendor_id' => $vendorId,
+                'tokens' => $tokensUsed,
+            ]);
+            return false;
+        }
+
         $usage = $this->getUsage($vendorId);
         $usage->incrementUsage($tokensUsed, $metaMessages);
 
@@ -136,6 +162,8 @@ class VendorProductionUsageService
             'meta_messages' => $metaMessages,
             'month' => $usage->month,
         ]);
+
+        return true;
     }
 
     /**
@@ -159,15 +187,14 @@ class VendorProductionUsageService
      */
     public function hasRemainingConversations(int $vendorId): bool
     {
-        $limit = $this->getConversationsLimit($vendorId);
-
-        // Unlimited
-        if ($limit === -1) {
-            return true;
+        $vendor = Vendor::find($vendorId);
+        if (!$vendor) {
+            return false;
         }
 
-        $usage = $this->getUsage($vendorId);
-        return $usage->conversations_count < $limit;
+        // Check if vendor has credit
+        $creditService = app(VendorCreditService::class);
+        return $creditService->hasBalance($vendor);
     }
 
     /**
@@ -179,15 +206,14 @@ class VendorProductionUsageService
      */
     public function hasRemainingTokens(int $vendorId, int $estimatedTokens = 0): bool
     {
-        $limit = $this->getTokensLimit($vendorId);
-
-        // Unlimited
-        if ($limit === -1) {
-            return true;
+        $vendor = Vendor::find($vendorId);
+        if (!$vendor) {
+            return false;
         }
 
-        $usage = $this->getUsage($vendorId);
-        return ($usage->total_tokens_used + $estimatedTokens) <= $limit;
+        // Check if vendor has credit
+        $creditService = app(VendorCreditService::class);
+        return $creditService->hasBalance($vendor);
     }
 
     /**

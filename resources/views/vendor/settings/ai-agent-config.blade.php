@@ -26,10 +26,21 @@
                     </div>
                 </div>
 
-                <!-- Progress Stepper - NUEVO ORDEN -->
+                @php
+                    $showBusinessConfigStep = !$businessConfigComplete;
+                    $currentStepNum = $showBusinessConfigStep ? 0 : 1;
+                @endphp
+
+                <!-- Progress Stepper - CON PASO 0 si es necesario -->
                 <div class="stepper-wrapper">
-                    <div class="stepper-item active" data-step="1">
-                        <div class="stp-count" style="border: none !important; outline: none !important; box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25) !important;">1</div>
+                    @if($showBusinessConfigStep)
+                        <div class="stepper-item active" data-step="0">
+                            <div class="stp-count" style="border: none !important; outline: none !important; box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.5) !important; background: #ffc107 !important; color: white !important;">0</div>
+                            <div class="step-name">{{ __tr('Tu Negocio') }}</div>
+                        </div>
+                    @endif
+                    <div class="stepper-item {{ $showBusinessConfigStep ? '' : 'active' }}" data-step="1">
+                        <div class="stp-count" style="border: none !important; outline: none !important; box-shadow: {{ $showBusinessConfigStep ? 'none' : '0 0 0 3px rgba(0, 123, 255, 0.25)' }} !important;">{{ $showBusinessConfigStep ? '' : '' }}1</div>
                         <div class="step-name">{{ __tr('Datos Básicos') }}</div>
                     </div>
                     <div class="stepper-item" data-step="2">
@@ -61,11 +72,128 @@
                     <input type="hidden" id="agentIndustryType" value="{{ $industryType }}">
                     <input type="hidden" id="generatedFlowData" value="">
                     <input type="hidden" id="currentDraftId" value="">
+                    <input type="hidden" id="businessConfigRequired" value="{{ $showBusinessConfigStep ? '1' : '0' }}">
+
+                    @if($showBusinessConfigStep)
+                    <!-- ============================================ -->
+                    <!-- PASO 0: CONFIGURACIÓN DEL NEGOCIO (REQUERIDO) -->
+                    <!-- ============================================ -->
+                    <div id="step0" class="config-section">
+                        <div class="card mb-4" style="border: 2px solid #ffc107;">
+                            <div class="card-header bg-warning text-dark">
+                                <h4 class="mb-0">
+                                    <i class="fas fa-store mr-2"></i>
+                                    {{ __tr('Configuremos tu Negocio') }}
+                                    <span class="badge badge-danger ml-2">{{ __tr('Requerido') }}</span>
+                                </h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    <strong>{{ __tr('Solo una vez') }}</strong>: {{ __tr('Esta información se usará para TODOS tus agentes. Solo la completas ahora.') }}
+                                </div>
+
+                                <!-- Progress de completitud -->
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small class="text-muted">{{ __tr('Completitud de datos requeridos') }}</small>
+                                        <small class="font-weight-bold" id="requiredProgressText">{{ number_format($businessCompletion['required_percentage'] ?? 0) }}%</small>
+                                    </div>
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar bg-{{ ($businessCompletion['required_percentage'] ?? 0) >= 100 ? 'success' : 'warning' }}"
+                                             id="requiredProgressBar"
+                                             style="width: {{ $businessCompletion['required_percentage'] ?? 0 }}%">
+                                            {{ number_format($businessCompletion['required_percentage'] ?? 0) }}%
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Industry Type -->
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-bold">
+                                        {{ __tr('Tipo de Negocio') }} *
+                                        <span class="badge badge-danger">{{ __tr('Requerido') }}</span>
+                                    </label>
+                                    <select class="form-control form-control-lg" name="vendor_industry_type" id="vendorIndustryType" required>
+                                        <option value="">{{ __tr('Selecciona tu tipo de negocio...') }}</option>
+                                        @foreach($industryTypes as $key => $industry)
+                                            <option value="{{ $key }}"
+                                                {{ ($vendor->industry_type ?? '') === $key ? 'selected' : '' }}>
+                                                {{ $industry }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <small class="form-text text-muted">{{ __tr('Selecciona la industria que mejor describe tu negocio.') }}</small>
+                                </div>
+
+                                <!-- Business Description -->
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-bold">
+                                        {{ __tr('Describe tu Negocio') }} *
+                                        <span class="badge badge-danger">{{ __tr('Requerido') }}</span>
+                                        <span class="badge badge-info">{{ __tr('Mínimo 50 caracteres') }}</span>
+                                    </label>
+                                    <textarea class="form-control" name="vendor_business_description"
+                                              id="vendorBusinessDescription" rows="5" required minlength="50"
+                                              placeholder="{{ __tr('Describe qué vendes, qué servicios ofreces, horarios de atención, etc.') }}">{{ $vendor->business_description ?? '' }}</textarea>
+                                    <small class="form-text text-muted">
+                                        {{ __tr('Ejemplo: Somos una farmacia con atención de 8:00 a 20:00. Vendemos medicamentos y productos de higiene. Contamos con servicio de delivery en el centro.') }}
+                                    </small>
+                                    <div class="text-right mt-1">
+                                        <small id="businessDescCharCount" class="{{ strlen($vendor->business_description ?? '') >= 50 ? 'text-success' : 'text-danger' }}">
+                                            {{ strlen($vendor->business_description ?? '') }}/50 {{ __tr('caracteres') }}
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <!-- Optional Fields -->
+                                <h6 class="text-muted mb-3">{{ __tr('Información adicional (opcional)') }}</h6>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label>{{ __tr('Horarios de Atención') }}</label>
+                                        <input type="text" class="form-control" name="vendor_business_hours"
+                                               id="vendorBusinessHours"
+                                               value="{{ $vendor->business_hours ?? '' }}"
+                                               placeholder="{{ __tr('Lun-Vie 9:00-18:00, Sáb 9:00-13:00') }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label>{{ __tr('Ubicación para Clientes') }}</label>
+                                        <input type="text" class="form-control" name="vendor_business_location"
+                                               id="vendorBusinessLocation"
+                                               value="{{ $vendor->business_location ?? '' }}"
+                                               placeholder="{{ __tr('Av. Principal 123, Centro') }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label>{{ __tr('Métodos de Pago Aceptados') }}</label>
+                                    <input type="text" class="form-control" name="vendor_payment_methods"
+                                           id="vendorPaymentMethods"
+                                           value="{{ $vendor->payment_methods ?? '' }}"
+                                           placeholder="{{ __tr('Efectivo, Tarjeta, MercadoPago, Transferencia') }}">
+                                </div>
+
+                                <div class="alert alert-secondary">
+                                    <i class="fas fa-lightbulb mr-2"></i>
+                                    <small>{{ __tr('Puedes modificar esta información más tarde en Configuración General.') }}</small>
+                                </div>
+
+                                <button type="button" class="btn btn-warning btn-lg btn-block" onclick="saveBusinessConfigAndContinue()">
+                                    <i class="fas fa-save mr-2"></i>
+                                    {{ __tr('Guardar y Continuar') }} <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
 
                     <!-- ============================================ -->
                     <!-- PASO 1: DATOS BÁSICOS -->
                     <!-- ============================================ -->
-                    <div id="step1" class="config-section">
+                    <div id="step1" class="config-section" @if($showBusinessConfigStep) style="display:none;" @endif>
                         <div class="card mb-4">
                             <div class="card-header bg-primary text-white">
                                 <h4 class="mb-0"><i class="fas fa-user"></i> {{ __tr('Datos Básicos') }}</h4>
@@ -91,58 +219,17 @@
                                     'availableRoles' => $availableRoles
                                 ])
 
-                                <hr class="my-4">
-
-                                {{-- Configuración del Negocio --}}
-                                <h2 class="text-primary mb-3">
-                                    <i class="fas fa-store"></i> {{ __tr('Configuración de tu Negocio') }}
-                                </h2>
-                                <p class="text-muted small mb-4">
-                                    {{ __tr('Esta información ayudará al agente a responder preguntas sobre tu negocio.') }}
-                                </p>
-
-                                <div class="row">
-                                    {{-- Descripción del Negocio --}}
-                                    <div class="col-md-12 mb-3">
-                                        <label for="businessDescription">{{ __tr('Describe tu negocio') }} <span class="badge bg-info">{{ __tr('Opcional') }}</span></label>
-                                        <textarea id="businessDescription" class="form-control" rows="4"
-                                            placeholder="{{ __tr('Ej: Somos una farmacia con atención de 8:00 a 20:00. Vendemos medicamentos, productos de perfumería y artículos de higiene. Contamos con servicio de delivery en zona céntrica.') }}">{{ $agent?->business_description ?? '' }}</textarea>
-                                        <small class="form-text text-muted">{{ __tr('El agente usará esta información para responder preguntas sobre tu negocio.') }}</small>
-                                    </div>
-
-                                    {{-- Horarios de Atención --}}
-                                    <div class="col-md-6 mb-3">
-                                        <label for="businessHours">{{ __tr('Horarios de atención') }} <span class="badge bg-info">{{ __tr('Opcional') }}</span></label>
-                                        <input type="text" id="businessHours" class="form-control"
-                                            value="{{ $agent?->business_hours ?? '' }}"
-                                            placeholder="{{ __tr('Ej: Lun-Vie 8:00-20:00, Sáb 9:00-14:00') }}">
-                                        <small class="form-text text-muted">{{ __tr('Días y horarios en los que atiendes.') }}</small>
-                                    </div>
-
-                                    {{-- Ubicación --}}
-                                    <div class="col-md-6 mb-3">
-                                        <label for="businessLocation">{{ __tr('Ubicación / Dirección') }} <span class="badge bg-info">{{ __tr('Opcional') }}</span></label>
-                                        <input type="text" id="businessLocation" class="form-control"
-                                            value="{{ $agent?->business_location ?? '' }}"
-                                            placeholder="{{ __tr('Ej: Av. Libertador 1234, Ciudad Autónoma de Buenos Aires') }}">
-                                        <small class="form-text text-muted">{{ __tr('Dirección para indicar a los clientes.') }}</small>
-                                    </div>
-
-                                    {{-- Métodos de Pago --}}
-                                    <div class="col-md-12 mb-3">
-                                        <label for="paymentMethods">{{ __tr('Métodos de pago aceptados') }} <span class="badge bg-info">{{ __tr('Opcional') }}</span></label>
-                                        <input type="text" id="paymentMethods" class="form-control"
-                                            value="{{ $agent?->payment_methods ?? '' }}"
-                                            placeholder="{{ __tr('Ej: Efectivo, Tarjeta de crédito, débito, MercadoPago') }}">
-                                        <small class="form-text text-muted">{{ __tr('El agente informará estos métodos de pago a los clientes.') }}</small>
-                                    </div>
-                                </div>
-
                                 {{-- Fallback Config Hidden Fields - 4 Herramientas Nativas --}}
                                 <input type="hidden" id="fallback_appointments" name="fallback_config[appointments]" value="{{ $agent?->fallback_config['appointments'] ?? 0 }}">
                                 <input type="hidden" id="fallback_products" name="fallback_config[products]" value="{{ $agent?->fallback_config['products'] ?? 0 }}">
                                 <input type="hidden" id="fallback_orders" name="fallback_config[orders]" value="{{ $agent?->fallback_config['orders'] ?? 0 }}">
                                 <input type="hidden" id="fallback_customers" name="fallback_config[customers]" value="{{ $agent?->fallback_config['customers'] ?? 0 }}">
+
+                                {{-- Campos ocultos para compatibilidad con drafts --}}
+                                <input type="hidden" id="businessDescription" value="">
+                                <input type="hidden" id="businessHours" value="">
+                                <input type="hidden" id="businessLocation" value="">
+                                <input type="hidden" id="paymentMethods" value="">
 
                                 <button type="button" class="btn btn-primary btn-lg btn-block mt-4" onclick="goToStep(2)">
                                     {{ __tr('Continuar') }} <i class="fas fa-arrow-right"></i>
@@ -187,7 +274,7 @@
                                     </div>
                                 </div>
                                  <hr class="my-4">
-                                <!-- SECCIÓN 2.1: Herramientas Nativas -->
+                                <!-- SECCIÓN 2.1: Herramientas Nativas por Rol -->
                                 <div class="native-tools-section mb-5">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
                                         <h5 class="text-primary mb-0">
@@ -199,100 +286,28 @@
                                         </a>
                                         @endif
                                     </div>
-                                    <p class="text-muted small mb-3">
-                                        {{ __tr('Estas herramientas funcionan sin configuración adicional. Solo actívalas y listo.') }}
+                                    <p class="text-muted small mb-2">
+                                        {{ __tr('Estas herramientas funcionan sin configuración adicional. Haz clic en "Activar" para expandir y seleccionar las funciones que deseas usar.') }}
+                                    </p>
+                                    <p class="text-warning small mb-3">
+                                        <i class="fas fa-exclamation-triangle"></i> {{ __tr('Primero selecciona un rol en el paso 1 para ver las herramientas disponibles.') }}
                                     </p>
 
-                                    <div class="row">
-                                        <!-- Tool 1: Agenda de Citas -->
-                                        <div class="col-md-6 mb-4">
-                                            <div class="card h-100 tool-card-native {{ ($agent?->fallback_config['appointments'] ?? false) ? 'active' : '' }}"
-                                                 onclick="toggleNativeTool('appointments')">
-                                                <div class="card-body text-center">
-                                                    <div class="tool-icon mb-3">📅</div>
-                                                    <h6 class="card-title">{{ __tr('Agenda de Citas') }}</h6>
-                                                    <p class="card-text small text-muted mb-3">
-                                                        {{ __tr('Gestiona turnos y citas. El agente puede agendar, cancelar y reprogramar citas.') }}
-                                                    </p>
-                                                    <div class="badge bg-info mb-2">{{ __tr('Vista de gestión incluida') }}</div>
-                                                    <div class="form-check mt-2">
-                                                        <input class="form-check-input native-tool-check" type="checkbox"
-                                                               id="tool_appointments"
-                                                               {{ ($agent?->fallback_config['appointments'] ?? false) ? 'checked' : '' }}>
-                                                        <label class="form-check-label" for="tool_appointments">
-                                                            {{ __tr('Activar') }}
-                                                        </label>
-                                                    </div>
-                                                </div>
+                                    <!-- Contenedor para herramientas por rol (se llena dinámicamente) -->
+                                    <div id="roleToolsContainer" class="row">
+                                        <!-- Loading state -->
+                                        <div class="col-12 text-center py-5" id="roleToolsLoading">
+                                            <div class="text-muted">
+                                                <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                                                <p>{{ __tr('Cargando herramientas disponibles...') }}</p>
                                             </div>
                                         </div>
 
-                                        <!-- Tool 2: Lista de Precios y Stock -->
-                                        <div class="col-md-6 mb-4">
-                                            <div class="card h-100 tool-card-native {{ ($agent?->fallback_config['products'] ?? false) ? 'active' : '' }}"
-                                                 onclick="toggleNativeTool('products')">
-                                                <div class="card-body text-center">
-                                                    <div class="tool-icon mb-3">💵</div>
-                                                    <h6 class="card-title">{{ __tr('Precios y Stock') }}</h6>
-                                                    <p class="card-text small text-muted mb-3">
-                                                        {{ __tr('Administra tu catálogo de productos con precios y stock disponible. Incluye alertas de stock bajo.') }}
-                                                    </p>
-                                                    <div class="badge bg-info mb-2">{{ __tr('Vista de gestión incluida') }}</div>
-                                                    <div class="form-check mt-2">
-                                                        <input class="form-check-input native-tool-check" type="checkbox"
-                                                               id="tool_products"
-                                                               {{ ($agent?->fallback_config['products'] ?? false) ? 'checked' : '' }}>
-                                                        <label class="form-check-label" for="tool_products">
-                                                            {{ __tr('Activar') }}
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Tool 3: Pedidos -->
-                                        <div class="col-md-6 mb-4">
-                                            <div class="card h-100 tool-card-native {{ ($agent?->fallback_config['orders'] ?? false) ? 'active' : '' }}"
-                                                 onclick="toggleNativeTool('orders')">
-                                                <div class="card-body text-center">
-                                                    <div class="tool-icon mb-3">🛒</div>
-                                                    <h6 class="card-title">{{ __tr('Pedidos') }}</h6>
-                                                    <p class="card-text small text-muted mb-3">
-                                                        {{ __tr('Registra pedidos con productos, cantidades, dirección de entrega y horarios. Seguimiento completo.') }}
-                                                    </p>
-                                                    <div class="badge bg-info mb-2">{{ __tr('Vista de gestión incluida') }}</div>
-                                                    <div class="form-check mt-2">
-                                                        <input class="form-check-input native-tool-check" type="checkbox"
-                                                               id="tool_orders"
-                                                               {{ ($agent?->fallback_config['orders'] ?? false) ? 'checked' : '' }}>
-                                                        <label class="form-check-label" for="tool_orders">
-                                                            {{ __tr('Activar') }}
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Tool 4: Base de Clientes -->
-                                        <div class="col-md-6 mb-4">
-                                            <div class="card h-100 tool-card-native {{ ($agent?->fallback_config['customers'] ?? false) ? 'active' : '' }}"
-                                                 onclick="toggleNativeTool('customers')">
-                                                <div class="card-body text-center">
-                                                    <div class="tool-icon mb-3">👥</div>
-                                                    <h6 class="card-title">{{ __tr('Base de Clientes') }}</h6>
-                                                    <p class="card-text small text-muted mb-3">
-                                                        {{ __tr('Historial de compras, datos de contacto y observaciones por cliente. Integrado con el sistema de conversaciones.') }}
-                                                    </p>
-                                                    <div class="badge bg-info mb-2">{{ __tr('Vista de gestión incluida') }}</div>
-                                                    <div class="form-check mt-2">
-                                                        <input class="form-check-input native-tool-check" type="checkbox"
-                                                               id="tool_customers"
-                                                               {{ ($agent?->fallback_config['customers'] ?? false) ? 'checked' : '' }}>
-                                                        <label class="form-check-label" for="tool_customers">
-                                                            {{ __tr('Activar') }}
-                                                        </label>
-                                                    </div>
-                                                </div>
+                                        <!-- Empty state (cuando no hay rol seleccionado) -->
+                                        <div class="col-12 text-center py-5" id="roleToolsEmpty" style="display:none;">
+                                            <div class="text-muted">
+                                                <i class="fas fa-arrow-up fa-2x mb-3"></i>
+                                                <p>{{ __tr('Selecciona un rol en el Paso 1 para ver las herramientas disponibles.') }}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -300,8 +315,8 @@
                                     <!-- Info box -->
                                     <div class="alert alert-info mt-3">
                                         <i class="fas fa-info-circle"></i>
-                                        <strong>{{ __tr('Información importante') }}:</strong>
-                                        {{ __tr('Al activar una herramienta, aparecerá en el sidebar y podrás gestionar los datos. Estas herramientas están listas para usar, sin necesidad de configuración adicional.') }}
+                                        <strong>{{ __tr('Cómo funciona') }}:</strong>
+                                        {{ __tr('1) Haz clic en "Activar" para expandir un grupo de herramientas. 2) Selecciona las funciones específicas que deseas usar. 3) Las funciones seleccionadas se pasarán al agente IA como tools disponibles.') }}
                                     </div>
                                 </div>
 
@@ -541,6 +556,13 @@
     <!-- ============================================ -->
     <!-- MODALES -->
     <!-- ============================================ -->
+
+    @php
+        $vendor = \App\Models\Vendor::where('_id', getVendorId())->first();
+        $businessConfigComplete = $vendor ? $vendor->hasCompleteBusinessConfig() : false;
+        $businessCompletion = $vendor ? $vendor->getBusinessConfigCompletion() : [];
+    @endphp
+
     @include('vendor.ai-agents.partials.tool-modals')
 
 @endsection
@@ -1011,12 +1033,227 @@
     });
 
     // Variables globales
-    let currentStep = 1;
+    const businessConfigRequired = {{ $showBusinessConfigStep ? 'true' : 'false' }};
+    let currentStep = businessConfigRequired ? 0 : 1;
     let customTools = [];
     let generatedFlow = null;
     let draftAutoSaveTimer = null;
     let isRestoringDraft = false;
+    let currentRoleTools = {}; // Almacena las herramientas disponibles del rol actual
+    let selectedNativeFunctions = []; // Almacena las funciones seleccionadas
 
+    /**
+     * Guardar inicialmente datos del vendor si existen
+     * Esta función se llama solo cuando NO hay drafts activos
+     */
+    function saveInitialVendorData() {
+        const businessDesc = $('#businessDescription').val();
+        const businessHours = $('#businessHours').val();
+        const businessLoc = $('#businessLocation').val();
+        const paymentMethods = $('#paymentMethods').val();
+
+        // Solo guardar si hay datos pre-cargados
+        if (businessDesc || businessHours || businessLoc || paymentMethods) {
+            console.log('💾 [INICIAL] Guardando datos pre-cargados del vendor...', {
+                businessDesc: businessDesc ? '✓' : '-',
+                businessHours: businessHours ? '✓' : '-',
+                businessLoc: businessLoc ? '✓' : '-',
+                paymentMethods: paymentMethods ? '✓' : '-'
+            });
+            scheduleAutoSave();
+        } else {
+            console.log('ℹ️ [INICIAL] No hay datos del vendor para guardar');
+        }
+    }
+
+    // ============================================
+    // HERRAMIENTAS NATIVAS POR ROL (NUEVO)
+    // ============================================
+
+    /**
+     * Cargar las herramientas disponibles según el rol seleccionado
+     */
+    function loadRoleTools(roleType) {
+        if (!roleType) {
+            $('#roleToolsLoading').hide();
+            $('#roleToolsEmpty').show();
+            $('#roleToolsContainer').find('.tool-card-native').remove();
+            return;
+        }
+
+        $('#roleToolsLoading').show();
+        $('#roleToolsEmpty').hide();
+
+        $.get(`/vendor-console/ai-agents/role-tools/${roleType}`, function(response) {
+            if (response.success) {
+                currentRoleTools = response.data;
+                renderRoleTools(currentRoleTools);
+                $('#roleToolsLoading').hide();
+            } else {
+                console.error('Error al cargar herramientas:', response.message);
+                $('#roleToolsLoading').hide();
+                $('#roleToolsEmpty').show();
+            }
+        }).fail(function() {
+            console.error('Error al cargar herramientas del rol');
+            $('#roleToolsLoading').hide();
+            $('#roleToolsEmpty').show();
+        });
+    }
+
+    /**
+     * Renderizar las herramientas del rol
+     */
+    function renderRoleTools(roleTools) {
+        const container = $('#roleToolsContainer');
+        // Mantener los elementos de loading y empty, eliminar las cards de herramientas
+        container.find('.tool-card-native').remove();
+
+        // Mapeo de iconos por grupo
+        const groupIcons = {
+            'productos': '📦',
+            'citas': '📅',
+            'pedidos': '🛒',
+            'clientes': '👥',
+            'reservas': '🕐',
+            'notificaciones': '🔔'
+        };
+
+        Object.entries(roleTools).forEach(([groupKey, groupData]) => {
+            const groupIcon = groupIcons[groupKey] || '🔧';
+            const groupName = groupData.name || groupKey;
+            const groupDescription = groupData.description || '';
+            const functions = groupData.functions || {};
+
+            // Crear card del grupo
+            const cardHtml = `
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100 tool-card-native" id="tool-group-${groupKey}">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <span class="mr-2">${groupIcon}</span>
+                                    ${groupName}
+                                </h6>
+                                <button type="button" class="btn btn-sm btn-success btn-activate-tool-group"
+                                        id="btn-activate-${groupKey}"
+                                        onclick="activateToolGroup('${groupKey}')">
+                                    <i class="fas fa-toggle-on"></i> {!! __tr('Activar') !!}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="small text-muted">${groupDescription}</p>
+                            <div class="functions-list mt-3" id="functions-list-${groupKey}">
+                                ${Object.entries(functions).map(([funcKey, funcData]) => `
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input function-check"
+                                               type="checkbox"
+                                               id="func_${funcKey}"
+                                               data-group="${groupKey}"
+                                               data-function="${funcKey}"
+                                               disabled>
+                                        <label class="form-check-label" for="func_${funcKey}">
+                                            <strong>${funcData.name || funcKey}</strong>
+                                        </label>
+                                        ${funcData.description ? `<small class="d-block text-muted">${funcData.description}</small>` : ''}
+                                        ${funcData.example ? `<small class="d-block text-info"><i class="fas fa-lightbulb"></i> Ej: ${funcData.example}</small>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.append(cardHtml);
+        });
+    }
+
+    /**
+     * Activar un grupo de herramientas nativas
+     */
+    function activateToolGroup(groupKey) {
+        const btn = $(`#btn-activate-${groupKey}`);
+        const card = $(`#tool-group-${groupKey}`);
+
+        // Verificar si ya está activo
+        const isActive = btn.hasClass('btn-secondary');
+
+        if (isActive) {
+            // Desactivar: desmarcar todas las funciones
+            $(`.function-check[data-group="${groupKey}"]`).each(function() {
+                $(this).prop('disabled', true).prop('checked', false);
+            });
+
+            // Actualizar estilo visual
+            card.removeClass('active');
+            card.find('.card-header').removeClass('bg-success text-white').addClass('bg-light');
+
+            // Cambiar botón
+            btn.removeClass('btn-secondary').addClass('btn-success');
+            btn.html('<i class="fas fa-toggle-on"></i> {!! __tr('Activar') !!}');
+        } else {
+            // Activar: marcar todas las funciones
+            $(`.function-check[data-group="${groupKey}"]`).each(function() {
+                $(this).prop('disabled', false).prop('checked', true);
+            });
+
+            // Actualizar estilo visual
+            card.addClass('active');
+            card.find('.card-header').removeClass('bg-light').addClass('bg-success text-white');
+
+            // Cambiar botón
+            btn.removeClass('btn-success').addClass('btn-secondary');
+            btn.html('<i class="fas fa-check"></i> {!! __tr('Activado') !!}');
+        }
+
+        // Actualizar lista de funciones seleccionadas
+        updateSelectedNativeFunctions();
+    }
+
+    /**
+     * Actualizar la lista de funciones nativas seleccionadas
+     */
+    function updateSelectedNativeFunctions() {
+        selectedNativeFunctions = [];
+        $('.function-check:checked').each(function() {
+            selectedNativeFunctions.push($(this).data('function'));
+        });
+
+        // Actualizar contador visual
+        const count = selectedNativeFunctions.length;
+        $('#selectedToolsCount').text(count);
+    }
+
+    /**
+     * Obtener las funciones nativas seleccionadas
+     */
+    function getSelectedNativeFunctions() {
+        return selectedNativeFunctions;
+    }
+
+    // Listener para cambios en checkboxes de funciones
+    $(document).on('change', '.function-check', function() {
+        updateSelectedNativeFunctions();
+    });
+
+    /**
+     * Limpiar los campos de configuración del negocio
+     * Permite al usuario empezar desde cero si no quiere usar los valores pre-cargados
+     */
+    function clearBusinessFields() {
+        if (confirm('{{ __tr("¿Estás seguro de que quieres limpiar todos los campos de configuración del negocio?") }}')) {
+            $('#businessDescription').val('');
+            $('#businessHours').val('');
+            $('#businessLocation').val('');
+            $('#paymentMethods').val('');
+            scheduleAutoSave();
+        }
+    }
+
+    // ============================================
+    // SISTEMA DE DRAFTS (AUTOSAVE)
     // ============================================
     // SISTEMA DE DRAFTS (AUTOSAVE)
     // ============================================
@@ -1276,10 +1513,20 @@
             $('#agentIndustryType').val(draft.agentIndustryType || 'retail');
 
             // Restaurar configuración del negocio
-            $('#businessDescription').val(draft.businessDescription || '');
-            $('#businessHours').val(draft.businessHours || '');
-            $('#businessLocation').val(draft.businessLocation || '');
-            $('#paymentMethods').val(draft.paymentMethods || '');
+            // Solo sobrescribir si el draft tiene un valor no vacío
+            // Esto preserva los datos pre-cargados del vendor
+            if (draft.businessDescription && draft.businessDescription.trim() !== '') {
+                $('#businessDescription').val(draft.businessDescription);
+            }
+            if (draft.businessHours && draft.businessHours.trim() !== '') {
+                $('#businessHours').val(draft.businessHours);
+            }
+            if (draft.businessLocation && draft.businessLocation.trim() !== '') {
+                $('#businessLocation').val(draft.businessLocation);
+            }
+            if (draft.paymentMethods && draft.paymentMethods.trim() !== '') {
+                $('#paymentMethods').val(draft.paymentMethods);
+            }
 
             // 📝 Restaurar descripción del flujo
             if (draft.flowDescription) {
@@ -1376,6 +1623,122 @@
         // Guardar 2 segundos después del último cambio
         draftAutoSaveTimer = setTimeout(saveDraftToAPI, 2000);
     }
+
+    // ============================================
+    // PASO 0: CONFIGURACIÓN DEL NEGOCIO
+    // ============================================
+    function saveBusinessConfigAndContinue() {
+        const industryType = $('#vendorIndustryType').val();
+        const businessDescription = $('#vendorBusinessDescription').val();
+
+        // Validar campos requeridos
+        if (!industryType) {
+            Swal.fire({
+                icon: 'warning',
+                title: '{{ __tr("Campo Requerido") }}',
+                text: '{{ __tr("Por favor selecciona el tipo de negocio.") }}',
+            });
+            return;
+        }
+
+        if (!businessDescription || businessDescription.length < 50) {
+            Swal.fire({
+                icon: 'warning',
+                title: '{{ __tr("Descripción muy corta") }}',
+                text: '{{ __tr("La descripción debe tener al menos 50 caracteres.") }}',
+            });
+            return;
+        }
+
+        // Preparar datos
+        const formData = {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            industry_type: industryType,
+            business_description: businessDescription,
+            business_hours: $('#vendorBusinessHours').val(),
+            business_location: $('#vendorBusinessLocation').val(),
+            payment_methods: $('#vendorPaymentMethods').val(),
+        };
+
+        // Guardar
+        $.ajax({
+            url: '{{ route("vendor.settings.business.update") }}',
+            method: 'POST',
+            data: formData,
+            beforeSend: function() {
+                $('button[onclick="saveBusinessConfigAndContinue()"]').prop('disabled', true)
+                    .html('<i class="fas fa-spinner fa-spin mr-2"></i>{{ __tr("Guardando...") }}');
+            },
+            success: function(response) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '{{ __tr("¡Configuración Guardada!") }}',
+                    text: '{{ __tr("Los datos de tu negocio han sido guardados correctamente.") }}',
+                    timer: 1500,
+                    showConfirmButton: false
+                }).then(function() {
+                    // Ocultar PASO 0
+                    $('#step0').hide();
+
+                    // Actualizar stepper: quitar paso 0, activar paso 1
+                    $('.stepper-item[data-step="0"]').remove();
+                    $('.stepper-item[data-step="1"]').addClass('active');
+
+                    // Mostrar PASO 1
+                    $('#step1').show();
+
+                    // Actualizar paso actual
+                    currentStep = 1;
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            },
+            error: function(xhr) {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __tr("Error") }}',
+                    text: xhr.responseJSON?.message || '{{ __tr("No se pudo guardar la configuración.") }}',
+                });
+            },
+            complete: function() {
+                $('button[onclick="saveBusinessConfigAndContinue()"]').prop('disabled', false)
+                    .html('<i class="fas fa-save mr-2"></i>{{ __tr("Guardar y Continuar") }} <i class="fas fa-arrow-right ml-2"></i>');
+            }
+        });
+    }
+
+    // Contador de caracteres para descripción del negocio (PASO 0)
+    $(document).ready(function() {
+        if ($('#vendorBusinessDescription').length) {
+            updateBusinessDescCharCount();
+            $('#vendorBusinessDescription').on('input', updateBusinessDescCharCount);
+        }
+
+        function updateBusinessDescCharCount() {
+            const length = $('#vendorBusinessDescription').val().length;
+            const $counter = $('#businessDescCharCount');
+            const $progressBar = $('#requiredProgressBar');
+            const $progressText = $('#requiredProgressText');
+
+            $counter.text(length + '/50 {{ __tr("caracteres") }}')
+                .toggleClass('text-success', length >= 50)
+                .toggleClass('text-danger', length < 50);
+
+            // Actualizar barra de progreso (solo industria y descripción)
+            let progress = 0;
+            if ($('#vendorIndustryType').val()) progress += 50;
+            if (length >= 50) progress += 50;
+
+            $progressBar.css('width', progress + '%')
+                .text(progress + '%')
+                .toggleClass('bg-success', progress === 100)
+                .toggleClass('bg-warning', progress < 100);
+
+            $progressText.text(progress + '%');
+        }
+
+        $('#vendorIndustryType').on('change', updateBusinessDescCharCount);
+    });
 
     // ============================================
     // NAVEGACIÓN ENTRE PASOS
@@ -1649,6 +2012,7 @@
         console.log('🔄 [AGENT] Iniciando guardado final del agente...');
         console.log('📊 [AGENT] customTools a guardar:', customTools);
         console.log('📊 [AGENT] generatedFlow:', generatedFlow);
+        console.log('📊 [AGENT] selectedNativeFunctions:', selectedNativeFunctions);
 
         // 🔧 Limpiar bot_flow de generatedFlow si existe (ya no se usa)
         let cleanedGeneratedFlow = null;
@@ -1657,6 +2021,42 @@
             delete cleanedGeneratedFlow.bot_flow;
             console.log('🧼 [AGENT] generatedFlow limpiado (bot_flow eliminado)');
         }
+
+        // 🔧 Construir fallback_config desde las funciones seleccionadas
+        const fallbackConfig = {
+            appointments: 0,
+            products: 0,
+            orders: 0,
+            customers: 0
+        };
+
+        // Mapeo de funciones a grupos
+        const functionToGroup = {
+            'agendar_turno': 'appointments',
+            'cancelar_turno': 'appointments',
+            'consultar_disponibilidad': 'appointments',
+            'buscar_producto': 'products',
+            'consultar_stock': 'products',
+            'consultar_precio': 'products',
+            'agregar_producto': 'products',
+            'modificar_producto': 'products',
+            'eliminar_producto': 'products',
+            'importar_productos': 'products',
+            'tomar_pedido': 'orders',
+            'consultar_pedido': 'orders',
+            'cancelar_pedido': 'orders',
+            'registrar_cliente': 'customers',
+            'consultar_cliente': 'customers',
+            'actualizar_cliente': 'customers'
+        };
+
+        // Actualizar fallback_config según las funciones seleccionadas
+        selectedNativeFunctions.forEach(functionKey => {
+            const group = functionToGroup[key] || functionToGroup[functionKey];
+            if (group && fallbackConfig[group] !== undefined) {
+                fallbackConfig[group] = 1;
+            }
+        });
 
         // Preparar datos
         const formData = {
@@ -1668,12 +2068,9 @@
             business_hours: $('#businessHours').val(),
             business_location: $('#businessLocation').val(),
             payment_methods: $('#paymentMethods').val(),
-            fallback_config: {
-                appointments: $('#tool_appointments').is(':checked') ? 1 : 0,
-                products: $('#tool_products').is(':checked') ? 1 : 0,
-                orders: $('#tool_orders').is(':checked') ? 1 : 0,
-                customers: $('#tool_customers').is(':checked') ? 1 : 0
-            },
+            // Enviar funciones nativas seleccionadas directamente
+            enabled_tools: selectedNativeFunctions,
+            fallback_config: fallbackConfig,
             flow_data: cleanedGeneratedFlow,
             custom_tools: customTools,
             is_active: 1
@@ -1682,6 +2079,7 @@
         console.log('📤 [AGENT] Enviando datos al servidor:', {
             name: formData.name,
             customToolsCount: customTools.length,
+            enabledToolsCount: selectedNativeFunctions.length,
             hasFlowData: !!cleanedGeneratedFlow,
             hasPromptMejorado: !!(cleanedGeneratedFlow?.prompt_mejorado)
         });
@@ -1955,6 +2353,8 @@
                 }
             } else {
                 console.log('ℹ️ [CREACIÓN] No hay drafts activos - Empezando desde cero');
+                // Guardar inicialmente los datos del vendor si existen
+                setTimeout(saveInitialVendorData, 500);
             }
         }).fail(function(xhr) {
             console.error('❌ [CREACIÓN] Error al verificar drafts:', xhr.responseJSON?.message || xhr.statusText);
@@ -1968,6 +2368,8 @@
         $('#agentName').on('input', scheduleAutoSave);
         $('#agentIndustryType').on('change', scheduleAutoSave);
         $('input[name="role_type"]').on('change', function() {
+            const selectedRole = $(this).val();
+            loadRoleTools(selectedRole);
             scheduleAutoSave();
         });
 

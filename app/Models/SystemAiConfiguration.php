@@ -124,6 +124,39 @@ class SystemAiConfiguration extends Model
     }
 
     /**
+     * Helper: Obtener tools de un rol específico
+     *
+     * @param string $role
+     * @return array
+     */
+    public static function getToolsForRole(string $role): array
+    {
+        $roles = self::getAvailableRoles();
+        return $roles[$role]['tools'] ?? [];
+    }
+
+    /**
+     * Helper: Obtener todas las tools de todos los roles
+     *
+     * @return array
+     */
+    public static function getAllRoleTools(): array
+    {
+        $roles = self::getAvailableRoles();
+        $allTools = [];
+        
+        foreach ($roles as $roleKey => $roleData) {
+            if (isset($roleData['tools'])) {
+                foreach ($roleData['tools'] as $toolGroupKey => $toolGroup) {
+                    $allTools[$toolGroupKey] = $toolGroup;
+                }
+            }
+        }
+        
+        return $allTools;
+    }
+
+    /**
      * Helper: Obtener industrias disponibles (activas)
      *
      * @return array

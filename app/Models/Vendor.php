@@ -47,6 +47,12 @@ class Vendor extends Model
         'status',
         'trial_ends_at',
         'ends_at',
+        // Configuración del negocio (compartida por todos los agentes)
+        'business_description',
+        'business_hours',
+        'business_location',
+        'payment_methods',
+        'industry_type',
     ];
 
     /**
@@ -91,5 +97,79 @@ class Vendor extends Model
     public function vendorUsers()
     {
         return $this->hasMany(VendorUser::class, 'vendors__id', '_id');
+    }
+
+    /**
+     * Get the credit record for the vendor.
+     */
+    public function credit(): HasOne
+    {
+        return $this->hasOne(VendorCredit::class, 'vendors__id', '_id');
+    }
+
+    /**
+     * Get the storage subscription for the vendor.
+     */
+    public function storageSubscription(): HasOne
+    {
+        return $this->hasOne(VendorStorageSubscription::class, 'vendors__id', '_id');
+    }
+
+    /**
+     * Get the credit transactions for the vendor.
+     */
+    public function creditTransactions(): HasMany
+    {
+        return $this->hasMany(VendorCreditTransaction::class, 'vendors__id', '_id');
+    }
+
+    /**
+     * Verifica si el vendor tiene la configuración mínima del negocio completa
+     */
+    public function hasCompleteBusinessConfig(): bool
+    {
+        // Campos requeridos
+        if (empty($this->business_description) || strlen($this->business_description) < 50) {
+            return false;
+        }
+
+        if (empty($this->industry_type)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Obtiene el porcentaje de completitud de la configuración del negocio
+     */
+    public function getBusinessConfigCompletion(): array
+    {
+        $required = [
+            'description' => !empty($this->business_description) && strlen($this->business_description) >= 50,
+            'industry' => !empty($this->industry_type),
+        ];
+
+        $optional = [
+            'hours' => !empty($this->business_hours),
+            'location' => !empty($this->business_location),
+            'payment_methods' => !empty($this->payment_methods),
+        ];
+
+        $requiredComplete = count(array_filter($required));
+        $requiredTotal = count($required);
+        $requiredPercentage = $requiredTotal > 0 ? ($requiredComplete / $requiredTotal) * 100 : 0;
+
+        $optionalComplete = count(array_filter($optional));
+        $optionalTotal = count($optional);
+        $optionalPercentage = $optionalTotal > 0 ? ($optionalComplete / $optionalTotal) * 100 : 0;
+
+        return [
+            'required' => $required,
+            'optional' => $optional,
+            'required_percentage' => $requiredPercentage,
+            'optional_percentage' => $optionalPercentage,
+            'is_complete' => $requiredPercentage === 100,
+        ];
     }
 }

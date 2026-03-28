@@ -31,17 +31,23 @@ class ToolContextBuilder
         // 1. Prompt global del sistema (comportamiento base)
         $parts[] = $this->buildGlobalSystemPrompt();
 
-        // 2. Prompt específico del vendor (su negocio)
+        // 2. Información del negocio (desde vendor)
+        $businessContext = $this->buildBusinessContext($agent);
+        if ($businessContext) {
+            $parts[] = $businessContext;
+        }
+
+        // 3. Prompt específico del vendor (su negocio)
         if ($agent->system_prompt) {
             $parts[] = $this->buildVendorPrompt($agent->system_prompt);
         }
 
-        // 3. Contexto de herramientas (cómo usarlas)
+        // 4. Contexto de herramientas (cómo usarlas)
         if (!empty($tools)) {
             $parts[] = $this->buildToolsContext($tools);
         }
 
-        // 4. Instrucciones de respuesta (formato y estilo)
+        // 5. Instrucciones de respuesta (formato y estilo)
         $parts[] = $this->buildResponseGuidelines($agent->industry_type);
 
         return implode("\n\n", array_filter($parts));
@@ -194,6 +200,53 @@ PROMPT;
 # INFORMACIÓN DEL NEGOCIO
 
 {$vendorPrompt}
+PROMPT;
+    }
+
+    /**
+     * Contexto del negocio desde la configuración del vendor
+     * Información compartida por todos los agentes del vendor
+     */
+    protected function buildBusinessContext(AiAgent $agent): ?string
+    {
+        $vendor = \App\Models\Vendor::where('_id', $agent->vendors__id)->first();
+
+        if (!$vendor) {
+            return null;
+        }
+
+        $businessInfo = [];
+
+        if (!empty($vendor->business_description)) {
+            $businessInfo[] = "**Descripción del negocio:** " . $vendor->business_description;
+        }
+
+        if (!empty($vendor->business_hours)) {
+            $businessInfo[] = "**Horarios de atención:** " . $vendor->business_hours;
+        }
+
+        if (!empty($vendor->business_location)) {
+            $businessInfo[] = "**Ubicación:** " . $vendor->business_location;
+        }
+
+        if (!empty($vendor->payment_methods)) {
+            $businessInfo[] = "**Métodos de pago:** " . $vendor->payment_methods;
+        }
+
+        if (empty($businessInfo)) {
+            return null;
+        }
+
+        $businessText = implode("\n\n", $businessInfo);
+
+        return <<<PROMPT
+# INFORMACIÓN DEL NEGOCIO
+
+Esta es la información sobre el negocio para el que trabajas. ÚSALA cuando respondas preguntas o proporciones información específica:
+
+{$businessText}
+
+IMPORTANTE: Esta información comparte todos los agentes de este negocio. Mantén la consistencia.
 PROMPT;
     }
 

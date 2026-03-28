@@ -145,6 +145,133 @@
         </div>
     </form>
 </fieldset>
+
+@php
+    // Obtener datos del negocio del vendor
+    $vendor = \App\Models\Vendor::where('_id', getVendorId())->first();
+    $businessConfig = [
+        'industry_type' => $vendor->industry_type ?? '',
+        'description' => $vendor->business_description ?? '',
+        'hours' => $vendor->business_hours ?? '',
+        'location' => $vendor->business_location ?? '',
+        'payment_methods' => $vendor->payment_methods ?? '',
+    ];
+    $industryTypes = \App\Models\IndustryType::getAsOptions();
+    $completion = $vendor ? $vendor->getBusinessConfigCompletion() : [];
+@endphp
+
+<!-- Configuración para Agentes IA -->
+<fieldset>
+    <legend>
+        <i class="fas fa-robot text-primary"></i>
+        {{ __tr('AI Agents Business Configuration') }}
+        @if(!$vendor->hasCompleteBusinessConfig())
+            <span class="badge badge-warning ml-2">{{ __tr('Incomplete') }}</span>
+        @else
+            <span class="badge badge-success ml-2">{{ __tr('Complete') }}</span>
+        @endif
+    </legend>
+    <p class="text-muted small mb-3">
+        {{ __tr('This information will be shared across all your AI agents to help them answer questions about your business.') }}
+    </p>
+
+    @if(!$vendor->hasCompleteBusinessConfig())
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            <strong>{{ __tr('Required fields missing!') }}</strong>
+            {{ __tr('Please complete the required fields marked with *) before creating AI agents.') }}
+            <br><small class="text-muted">{{ __tr('Completion') }}: {{ number_format($completion['required_percentage'] ?? 0) }}%</small>
+        </div>
+    @endif
+
+    <form id="aiBusinessConfigForm" class="lw-ajax-form lw-form" data-show-processing="true" method="post"
+          action="{{ route('vendor.settings.business.update') }}">
+        @csrf
+
+        <!-- Tipo de Negocio (REQUERIDO) -->
+        <div class="form-group">
+            <label for="industry_type">
+                <strong>{{ __tr('Business Type') }}</strong>
+                <span class="badge badge-danger ml-2">*</span>
+            </label>
+            <select class="form-control" id="industry_type" name="industry_type" required>
+                <option value="">{{ __tr('Select your business type...') }}</option>
+                @foreach($industryTypes as $key => $industry)
+                    <option value="{{ $key }}" {{ ($businessConfig['industry_type'] ?? '') === $key ? 'selected' : '' }}>
+                        {{ $industry }}
+                    </option>
+                @endforeach
+            </select>
+            <small class="form-text text-muted">{{ __tr('Select the type of business that best describes your company.') }}</small>
+        </div>
+
+        <!-- Descripción del Negocio (REQUERIDO) -->
+        <div class="form-group">
+            <label for="business_description">
+                <strong>{{ __tr('Business Description') }}</strong>
+                <span class="badge badge-danger ml-2">*</span>
+                <span class="badge badge-info ml-1">{{ __tr('Min 50 chars') }}</span>
+            </label>
+            <textarea class="form-control" id="business_description" name="business_description" rows="4"
+                      minlength="50" required
+                      placeholder="{{ __tr('Describe your business, products, services, and any relevant information for your customers.') }}">{{ $businessConfig['description'] }}</textarea>
+            <small class="form-text text-muted">
+                {{ __tr('Example: We are a pharmacy open from 8:00 to 20:00. We sell medications, beauty products, and hygiene items. We offer delivery service in the downtown area.') }}
+            </small>
+            <div class="text-right">
+                <small id="descCharCount" class="{{ strlen($businessConfig['description']) >= 50 ? 'text-success' : 'text-danger' }}">
+                    {{ strlen($businessConfig['description']) }}/50 {{ __tr('characters') }}
+                </small>
+            </div>
+        </div>
+
+        <!-- Horarios y Ubicación -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="business_hours">
+                        <strong>{{ __tr('Business Hours') }}</strong>
+                    </label>
+                    <input type="text" class="form-control" id="business_hours" name="business_hours"
+                           value="{{ $businessConfig['hours'] }}"
+                           placeholder="{{ __tr('Mon-Fri 9:00-18:00, Sat 9:00-14:00') }}">
+                    <small class="form-text text-muted">{{ __tr('Days and hours when you attend customers.') }}</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="business_location">
+                        <strong>{{ __tr('Location / Address for Customers') }}</strong>
+                    </label>
+                    <input type="text" class="form-control" id="business_location" name="business_location"
+                           value="{{ $businessConfig['location'] }}"
+                           placeholder="{{ __tr('Av. Libertador 1234, Buenos Aires') }}">
+                    <small class="form-text text-muted">{{ __tr('Address to indicate to customers (can be different from the official address).') }}</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métodos de Pago -->
+        <div class="form-group">
+            <label for="payment_methods">
+                <strong>{{ __tr('Payment Methods') }}</strong>
+            </label>
+            <input type="text" class="form-control" id="payment_methods" name="payment_methods"
+                   value="{{ $businessConfig['payment_methods'] }}"
+                   placeholder="{{ __tr('Cash, Credit Card, Debit, MercadoPago') }}">
+            <small class="form-text text-muted">{{ __tr('Payment methods you accept. Your AI agents will inform customers about these options.') }}</small>
+        </div>
+
+        <!-- Save Button -->
+        <div class="text-right">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save mr-2"></i>
+                {{ __tr('Save AI Configuration') }}
+            </button>
+        </div>
+    </form>
+</fieldset>
+
 @if (getAppSettings('pusher_by_vendor'))
 <!--Pusher key -->
 <fieldset id="pusherKeysConfiguration">
@@ -275,6 +402,83 @@
             }
         });
     })(jQuery);
+
+    // Manejar el formulario de configuración del negocio para IA
+    $(document).ready(function() {
+        // Actualizar contador de caracteres
+        function updateCharCount() {
+            const length = $('#business_description').val().length;
+            const $counter = $('#descCharCount');
+            $counter.text(length + '/50 {{ __tr("characters") }}')
+                .toggleClass('text-success', length >= 50)
+                .toggleClass('text-danger', length < 50);
+        }
+        updateCharCount();
+        $('#business_description').on('input', updateCharCount);
+
+        $('#aiBusinessConfigForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const formData = {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                industry_type: $('#industry_type').val(),
+                business_description: $('#business_description').val(),
+                business_hours: $('#business_hours').val(),
+                business_location: $('#business_location').val(),
+                payment_methods: $('#payment_methods').val()
+            };
+
+            // Validar campos requeridos
+            if (!formData.industry_type) {
+                Swal.fire({
+                    title: '{{ __tr("Required Field") }}',
+                    text: '{{ __tr("Please select your business type.") }}',
+                    icon: 'warning'
+                });
+                return;
+            }
+
+            if (!formData.business_description || formData.business_description.length < 50) {
+                Swal.fire({
+                    title: '{{ __tr("Required Field") }}',
+                    text: '{{ __tr("Business description must be at least 50 characters long.") }}',
+                    icon: 'warning'
+                });
+                return;
+            }
+
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                data: formData,
+                beforeSend: function() {
+                    $('#aiBusinessConfigForm').find('button[type="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i>{{ __tr("Saving...") }}');
+                },
+                success: function(response) {
+                    Swal.fire({
+                        title: '{{ __tr("¡Saved!") }}',
+                        text: response.message || '{{ __tr("Business configuration saved successfully.") }}',
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(function() {
+                        // Recargar la página para mostrar el estado actualizado
+                        location.reload();
+                    });
+                },
+                error: function(xhr) {
+                    Swal.fire({
+                        title: '{{ __tr("Error") }}',
+                        text: xhr.responseJSON?.message || '{{ __tr("Error saving configuration.") }}',
+                        icon: 'error'
+                    });
+                },
+                complete: function() {
+                    $('#aiBusinessConfigForm').find('button[type="submit"]').prop('disabled', false).html('<i class="fas fa-save mr-2"></i>{{ __tr("Save AI Configuration") }}');
+                }
+            });
+        });
+    });
 </script>
 @endpush
                     </div>
