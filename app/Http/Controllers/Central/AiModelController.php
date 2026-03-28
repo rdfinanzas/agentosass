@@ -215,14 +215,22 @@ class AiModelController extends Controller
 
     public function setDefault(AiModel $aiModel): RedirectResponse
     {
-        AiModel::where('type', $aiModel->type)
-            ->where('id', '!=', $aiModel->id)
-            ->update(['is_default' => false]);
+        if ($aiModel->is_default) {
+            // Si ya es default, quitarle el default
+            $aiModel->update(['is_default' => false]);
+            $message = __tr('ai_model.default_removed');
+        } else {
+            // Si no es default, quitarselo a otros del mismo tipo y ponerselo a este
+            AiModel::where('type', $aiModel->type)
+                ->where('id', '!=', $aiModel->id)
+                ->update(['is_default' => false]);
 
-        $aiModel->update(['is_default' => true]);
+            $aiModel->update(['is_default' => true]);
+            $message = __tr('ai_model.default_set');
+        }
 
         return redirect()
             ->route('central.billing.ai-models.index')
-            ->with('success', __tr('ai_model.default_set'));
+            ->with('success', $message);
     }
 }

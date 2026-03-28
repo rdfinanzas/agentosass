@@ -21,6 +21,9 @@
                     </nav>
                 </div>
                 <div class="col-lg-6 col-5 text-right">
+                    <button type="button" class="btn btn-neutral" onclick="openImportProductsModal()">
+                        <i class="fas fa-file-import"></i> {{ __tr('Importar') }}
+                    </button>
                     <button type="button" class="btn btn-neutral" onclick="openProductModal()">
                         <i class="fas fa-plus"></i> {{ __tr('Nuevo Producto') }}
                     </button>
@@ -225,6 +228,68 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __tr('Cancelar') }}</button>
                 <button type="button" class="btn btn-primary" onclick="saveProduct()">{{ __tr('Guardar') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Importar Productos -->
+<div class="modal fade" id="importProductsModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-file-import text-success"></i> {{ __tr('Importar Productos') }}
+                </h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="importTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="excel-tab" data-toggle="tab" href="#excelTab" role="tab">
+                            <i class="fas fa-file-excel text-success"></i> {{ __tr('Excel/CSV') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="sheets-tab" data-toggle="tab" href="#sheetsTab" role="tab">
+                            <i class="fas fa-table text-primary"></i> {{ __tr('Google Sheets') }}
+                        </a>
+                    </li>
+                </ul>
+                <div class="tab-content mt-3">
+                    <!-- Excel Tab -->
+                    <div class="tab-pane fade show active" id="excelTab" role="tabpanel">
+                        <div class="form-group">
+                            <label>{{ __tr('Seleccionar archivo Excel o CSV') }}</label>
+                            <input type="file" class="form-control" id="importExcelFile" accept=".xlsx,.xls,.csv">
+                            <small class="text-muted">{{ __tr('Columnas esperadas: Nombre, Descripción, SKU, Categoría, Precio, Stock') }}</small>
+                        </div>
+                        <div class="text-right">
+                            <button type="button" class="btn btn-success" onclick="importFromExcel()">
+                                <i class="fas fa-upload"></i> {{ __tr('Importar') }}
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Google Sheets Tab -->
+                    <div class="tab-pane fade" id="sheetsTab" role="tabpanel">
+                        <div class="form-group">
+                            <label>{{ __tr('URL del Google Sheet') }}</label>
+                            <input type="text" class="form-control" id="importSheetsUrl" placeholder="https://docs.google.com/spreadsheets/d/...">
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __tr('Credenciales JSON del Service Account') }}</label>
+                            <textarea class="form-control" id="importSheetsCredentials" rows="4" placeholder='{"type": "service_account", ...}'></textarea>
+                            <small class="text-muted">{{ __tr('Pega el contenido del archivo JSON de credenciales de tu Service Account de Google') }}</small>
+                        </div>
+                        <div class="text-right">
+                            <button type="button" class="btn btn-primary" onclick="importFromSheets()">
+                                <i class="fas fa-download"></i> {{ __tr('Importar') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -476,6 +541,101 @@ function debounce(func, wait) {
         clearTimeout(timeout);
         timeout = setTimeout(later, wait);
     };
+}
+
+// Abrir modal de importación
+function openImportProductsModal() {
+    $('#importProductsModal').modal('show');
+}
+
+// Importar desde Excel
+function importFromExcel() {
+    const fileInput = document.getElementById('importExcelFile');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        Swal.fire('{{ __tr("Error") }}', '{{ __tr("Selecciona un archivo") }}', 'warning');
+        return;
+    }
+
+    Swal.fire({
+        title: '{{ __tr("Importando...") }}',
+        text: '{{ __tr("Por favor espera") }}',
+        allowOutsideClick: false,
+        onBeforeOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('{{ route("vendor.ai-agent.products.import-excel") }}', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        Swal.close();
+        if (data.success) {
+            $('#importProductsModal').modal('hide');
+            Swal.fire('{{ __tr("Éxito") }}', data.message, 'success');
+            loadProducts();
+        } else {
+            Swal.fire('{{ __tr("Error") }}', data.message, 'error');
+        }
+    })
+    .catch(error => {
+        Swal.close();
+        Swal.fire('{{ __tr("Error") }}', error.message, 'error');
+    });
+}
+
+// Importar desde Google Sheets
+function importFromSheets() {
+    const url = $('#importSheetsUrl').val();
+    const credentials = $('#importSheetsCredentials').val();
+
+    if (!url || !credentials) {
+        Swal.fire('{{ __tr("Error") }}', '{{ __tr("Completa todos los campos") }}', 'warning');
+        return;
+    }
+
+    Swal.fire({
+        title: '{{ __tr("Importando...") }}',
+        text: '{{ __tr("Por favor espera") }}',
+        allowOutsideClick: false,
+        onBeforeOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    fetch('{{ route("vendor.ai-agent.products.import-sheets") }}', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ url: url, credentials: credentials })
+    })
+    .then(response => response.json())
+    .then(data => {
+        Swal.close();
+        if (data.success) {
+            $('#importProductsModal').modal('hide');
+            Swal.fire('{{ __tr("Éxito") }}', data.message, 'success');
+            loadProducts();
+        } else {
+            Swal.fire('{{ __tr("Error") }}', data.message, 'error');
+        }
+    })
+    .catch(error => {
+        Swal.close();
+        Swal.fire('{{ __tr("Error") }}', error.message, 'error');
+    });
 }
 </script>
 @endpush

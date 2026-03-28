@@ -41,18 +41,18 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        @if($model->is_default)
-                                            <span class="badge badge-success mr-2" title="{{ __tr('ai_models.default') }}">
-                                                <i class="fas fa-star"></i>
-                                            </span>
-                                        @else
-                                            <form action="{{ route('central.billing.ai-models.set-default', $model) }}" method="POST" class="d-inline mr-2">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ __tr('ai_models.set_default') }}">
+                                        <form action="{{ route('central.billing.ai-models.set-default', $model) }}" method="POST" class="d-inline mr-2">
+                                            @csrf
+                                            @if($model->is_default)
+                                                <button type="submit" class="badge badge-success border-0" title="{{ __tr('ai_models.default') }}">
+                                                    <i class="fas fa-star"></i>
+                                                </button>
+                                            @else
+                                                <button type="submit" class="badge badge-secondary border-0" title="{{ __tr('ai_models.set_default') }}">
                                                     <i class="far fa-star"></i>
                                                 </button>
-                                            </form>
-                                        @endif
+                                            @endif
+                                        </form>
                                         <div>
                                             <strong>{{ $model->name }}</strong>
                                             <br>

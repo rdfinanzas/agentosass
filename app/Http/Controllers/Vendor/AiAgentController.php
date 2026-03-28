@@ -24,7 +24,7 @@ class AiAgentController extends Controller
     /**
      * 📝 CREAR NUEVO AGENTE - Con sistema de drafts
      * GET /vendor-console/ai-agent/create?industry=xxx
-     * 
+     *
      * Flujo:
      * 1. Usuario selecciona industria
      * 2. Completa pasos 1-4 con autosave a drafts
@@ -35,15 +35,42 @@ class AiAgentController extends Controller
     {
         validateVendorAccess('administrative');
 
-        $industryType = request()->query('industry', 'retail');
+        $industryType = request()->query('industry', null);
+        $vendorId = getVendorId();
+        $vendor = \App\Models\Vendor::where('_id', $vendorId)->first();
+
+        // Si el vendor ya tiene industria configurada, usar esa
+        if ($vendor && !$industryType && $vendor->industry_type) {
+            $industryType = $vendor->industry_type;
+        }
+
+        // Si aún no hay industria, usar la del query o default a retail
+        $industryType = $industryType ?? 'retail';
+
         $industryTypes = IndustryType::getAsOptions();
         $availableRoles = \App\Models\SystemAiConfiguration::getAvailableRoles();
+
+        // 🔄 PRE-CARGAR INFORMACIÓN DEL NEGOCIO DESDE EL VENDOR
+        // Datos pre-cargados del vendor (configuración global del negocio)
+        $businessDefaults = [
+            'business_description' => $vendor->business_description ?? '',
+            'business_hours' => $vendor->business_hours ?? '',
+            'business_location' => $vendor->business_location ?? '',
+            'payment_methods' => $vendor->payment_methods ?? '',
+        ];
+
+        // Verificar si el vendor tiene configuración completa del negocio
+        $businessConfigComplete = $vendor ? $vendor->hasCompleteBusinessConfig() : false;
+        $businessCompletion = $vendor ? $vendor->getBusinessConfigCompletion() : [];
 
         return view('vendor.settings.ai-agent-config', [
             'agent' => null,                      // SIEMPRE null
             'industryType' => $industryType,
+            'businessDefaults' => $businessDefaults, // 🔄 NUEVO: defaults pre-cargados desde vendor
             'industryTypes' => $industryTypes,
             'availableRoles' => $availableRoles,
+            'businessConfigComplete' => $businessConfigComplete,
+            'businessCompletion' => $businessCompletion,
         ]);
     }
 
@@ -70,6 +97,7 @@ class AiAgentController extends Controller
 
         $industryTypes = IndustryType::getAsOptions();
         $availableRoles = \App\Models\SystemAiConfiguration::getAvailableRoles();
+        $roleTools = \App\Models\SystemAiConfiguration::getToolsForRole($agent->role_type ?? 'general');
 
         // Vista de EDICIÓN - diseño acordeón, sin drafts
         return view('vendor.settings.ai-agent-edit', [
@@ -77,6 +105,7 @@ class AiAgentController extends Controller
             'industryType' => $agent->industry_type,
             'industryTypes' => $industryTypes,
             'availableRoles' => $availableRoles,
+            'roleTools' => $roleTools,
         ]);
     }
 
@@ -489,6 +518,7 @@ class AiAgentController extends Controller
                 'custom_instructions_raw' => 'nullable|string|max:10000',
                 'custom_instructions_optimized' => 'nullable|string|max:15000',
                 'fallback_config' => 'nullable|array',
+                'enabled_tools' => 'nullable|array', // Funciones nativas seleccionadas
                 'prompt_layers_config' => 'nullable|array',
             ]);
 
@@ -515,11 +545,31 @@ class AiAgentController extends Controller
             }
 
             // Agents are created inactive, they activate when connected to a channel
+            $roleType = $request->role_type ?? 'general';
+            $industryType = $request->industry_type;
+
+            // Build enabled_tools - use from request if provided, otherwise from fallback_config
+            if ($request->has('enabled_tools') && is_array($request->enabled_tools)) {
+                // Frontend envía las funciones seleccionadas directamente
+                $enabledTools = $request->enabled_tools;
+
+                // Build fallback_config from enabled_tools
+                $fallbackConfig = $this->buildFallbackConfigFromEnabledTools($enabledTools, $roleType);
+            } else {
+                // Fallback: build from fallback_config (legacy)
+                $fallbackConfig = $request->fallback_config ?? [
+                    'quick_schedule' => false,
+                    'quick_order' => false,
+                    'internal_knowledge' => false,
+                ];
+                $enabledTools = $this->getEnabledToolsFromFallback($fallbackConfig, $industryType, $roleType);
+            }
+
             $agent = AiAgent::create([
                 'vendors__id' => $vendorId,
                 'uid' => \YesSecurity::generateUid(),
                 'name' => $request->name,
-                'industry_type' => $request->industry_type,
+                'industry_type' => $industryType,
                 'system_prompt' => $request->system_prompt,
                 'external_api_url' => $request->external_api_url,
                 'external_api_token' => $request->external_api_token,
@@ -532,28 +582,36 @@ class AiAgentController extends Controller
                 'is_active' => false, // Always inactive until connected to a channel
                 'status' => 1,
                 'is_template' => false,
-                'enabled_tools' => $this->getDefaultToolsForIndustry($request->industry_type),
+                'enabled_tools' => $enabledTools,
                 'model_config' => [
                     'temperature' => ($request->temperature ?? 7) / 10,
                     'max_tokens' => $request->max_tokens_per_request ?? 4000,
                 ],
                 // New fields for specialized agents
-                'role_type' => $request->role_type ?? 'general',
+                'role_type' => $roleType,
                 'custom_instructions_raw' => $request->custom_instructions_raw,
                 'custom_instructions_optimized' => $request->custom_instructions_optimized,
-                'fallback_config' => $request->fallback_config ?? [
-                    'quick_schedule' => false,
-                    'quick_order' => false,
-                    'internal_knowledge' => false,
-                ],
+                'fallback_config' => $fallbackConfig,
                 'prompt_layers_config' => $request->prompt_layers_config,
                 'optimization_version' => 0,
-                // Configuración del negocio
-                'business_description' => $request->business_description,
-                'business_hours' => $request->business_hours,
-                'business_location' => $request->business_location,
-                'payment_methods' => $request->payment_methods,
+                // NOTA: Configuración del negocio ya NO se guarda aquí, se guarda en VENDOR
             ]);
+
+            // 🔄 GUARDAR CONFIGURACIÓN DEL NEGOCIO EN VENDOR (no en agente)
+            if ($request->has('business_description') || $request->has('business_hours') ||
+                $request->has('business_location') || $request->has('payment_methods')) {
+
+                \App\Models\Vendor::where('_id', $vendorId)->update([
+                    'business_description' => $request->business_description ?? null,
+                    'business_hours' => $request->business_hours ?? null,
+                    'business_location' => $request->business_location ?? null,
+                    'payment_methods' => $request->payment_methods ?? null,
+                ]);
+
+                Log::info('Business config updated for vendor', [
+                    'vendor_id' => $vendorId,
+                ]);
+            }
 
             Log::info('AI Agent created', [
                 'agent_id' => $agent->id,
@@ -654,6 +712,7 @@ class AiAgentController extends Controller
                 'custom_instructions_raw' => 'nullable|string|max:10000',
                 'custom_instructions_optimized' => 'nullable|string|max:15000',
                 'fallback_config' => 'nullable|array',
+                'enabled_tools' => 'nullable|array', // Funciones nativas seleccionadas
                 'prompt_layers_config' => 'nullable|array',
                 // Configuración del negocio
                 'business_description' => 'nullable|string|max:2000',
@@ -674,14 +733,30 @@ class AiAgentController extends Controller
             // Manual activation/deactivation via update() is no longer allowed
 
             $updateData = [];
+            $recalculateEnabledTools = false;
+            $newIndustryType = $agent->industry_type;
+            $newRoleType = $agent->role_type ?? 'general';
+            $newFallbackConfig = $agent->fallback_config ?? [];
 
             if ($request->has('name')) {
                 $updateData['name'] = $request->name;
             }
             if ($request->has('industry_type')) {
                 $updateData['industry_type'] = $request->industry_type;
-                // Update tools when industry changes
-                $updateData['enabled_tools'] = $this->getDefaultToolsForIndustry($request->industry_type);
+                $newIndustryType = $request->industry_type;
+                $recalculateEnabledTools = true;
+            }
+            // Update enabled_tools if provided directly (from edit view or config view)
+            if ($request->has('enabled_tools') && is_array($request->enabled_tools)) {
+                $updateData['enabled_tools'] = $request->enabled_tools;
+                $recalculateEnabledTools = false; // Don't recalculate if explicitly provided
+
+                // Also update fallback_config to maintain consistency
+                $updateData['fallback_config'] = $this->buildFallbackConfigFromEnabledTools(
+                    $request->enabled_tools,
+                    $newRoleType
+                );
+                $newFallbackConfig = $updateData['fallback_config'];
             }
             if ($request->has('system_prompt')) {
                 $updateData['system_prompt'] = $request->system_prompt;
@@ -711,6 +786,8 @@ class AiAgentController extends Controller
             // New fields for specialized agents
             if ($request->has('role_type')) {
                 $updateData['role_type'] = $request->role_type;
+                $newRoleType = $request->role_type;
+                $recalculateEnabledTools = true;
             }
             if ($request->has('custom_instructions_raw')) {
                 $updateData['custom_instructions_raw'] = $request->custom_instructions_raw;
@@ -720,9 +797,21 @@ class AiAgentController extends Controller
             }
             if ($request->has('fallback_config')) {
                 $updateData['fallback_config'] = $request->fallback_config;
+                $newFallbackConfig = $request->fallback_config;
+                $recalculateEnabledTools = true;
             }
             if ($request->has('prompt_layers_config')) {
                 $updateData['prompt_layers_config'] = $request->prompt_layers_config;
+            }
+
+            // Recalculate enabled_tools if industry_type, role_type, or fallback_config changed
+            // AND enabled_tools was not explicitly provided
+            if ($recalculateEnabledTools && !isset($updateData['enabled_tools'])) {
+                $updateData['enabled_tools'] = $this->getEnabledToolsFromFallback(
+                    $newFallbackConfig,
+                    $newIndustryType,
+                    $newRoleType
+                );
             }
 
             // Update model_config
@@ -1485,6 +1574,109 @@ class AiAgentController extends Controller
         ];
 
         return $toolsMap[$industryType] ?? [];
+    }
+
+    /**
+     * Get enabled tools from fallback_config based on industry and role
+     * Maps the generic checkboxes (appointments, products, orders, customers)
+     * to specific tool functions based on the agent's industry and role
+     *
+     * @param array|null $fallbackConfig
+     * @param string $industryType
+     * @param string $roleType
+     * @return array
+     */
+    protected function getEnabledToolsFromFallback(?array $fallbackConfig, string $industryType, string $roleType): array
+    {
+        if (empty($fallbackConfig)) {
+            return [];
+        }
+
+        $enabledTools = [];
+
+        // Get available roles and their tools from system configuration
+        $systemAiConfigService = app(\App\Services\SystemAiConfigService::class);
+        $availableRoles = $systemAiConfigService->getAvailableRoles();
+        $roleTools = $availableRoles[$roleType]['tools'] ?? [];
+
+        // Map fallback_config keys to tool groups
+        $fallbackToToolGroup = [
+            'appointments' => 'citas',
+            'products' => 'productos',
+            'orders' => 'pedidos',
+            'customers' => 'clientes',
+        ];
+
+        // Build enabled_tools from selected checkboxes
+        foreach ($fallbackConfig as $fallbackKey => $isEnabled) {
+            if (!$isEnabled) {
+                continue;
+            }
+
+            $toolGroupKey = $fallbackToToolGroup[$fallbackKey] ?? null;
+            if (!$toolGroupKey || !isset($roleTools[$toolGroupKey])) {
+                continue;
+            }
+
+            // Add all functions from this tool group
+            $toolGroup = $roleTools[$toolGroupKey];
+            foreach ($toolGroup['functions'] ?? [] as $functionKey => $functionData) {
+                $enabledTools[] = $functionKey;
+            }
+        }
+
+        return $enabledTools;
+    }
+
+    /**
+     * Build fallback_config from enabled_tools
+     * Maps individual functions back to their groups
+     *
+     * @param array $enabledTools
+     * @param string $roleType
+     * @return array
+     */
+    protected function buildFallbackConfigFromEnabledTools(array $enabledTools, string $roleType): array
+    {
+        $fallbackConfig = [
+            'appointments' => 0,
+            'products' => 0,
+            'orders' => 0,
+            'customers' => 0,
+        ];
+
+        // Get available roles and their tools from system configuration
+        $systemAiConfigService = app(\App\Services\SystemAiConfigService::class);
+        $availableRoles = $systemAiConfigService->getAvailableRoles();
+        $roleTools = $availableRoles[$roleType]['tools'] ?? [];
+
+        // Map tool groups to fallback keys
+        $groupToFallback = [
+            'citas' => 'appointments',
+            'productos' => 'products',
+            'pedidos' => 'orders',
+            'clientes' => 'customers',
+        ];
+
+        // Check which groups have at least one enabled function
+        foreach ($roleTools as $groupKey => $groupData) {
+            $functions = $groupData['functions'] ?? [];
+            $fallbackKey = $groupToFallback[$groupKey] ?? null;
+
+            if (!$fallbackKey) {
+                continue;
+            }
+
+            // Check if any function from this group is enabled
+            foreach ($functions as $functionKey => $functionData) {
+                if (in_array($functionKey, $enabledTools)) {
+                    $fallbackConfig[$fallbackKey] = 1;
+                    break; // At least one function is enabled, mark group as enabled
+                }
+            }
+        }
+
+        return $fallbackConfig;
     }
 
     /**
@@ -3050,7 +3242,7 @@ class AiAgentController extends Controller
             ]);
 
             $tool = AiAgentTool::create([
-                'ai_agents__id' => $agentId,
+                'ai_agents__id' => null,
                 'uid' => \YesSecurity::generateUid(),
                 'name' => $request->name,
                 'display_name' => $request->display_name,
@@ -4023,6 +4215,39 @@ class AiAgentController extends Controller
     }
 
     /**
+     * Obtener herramientas nativas disponibles para un rol
+     *
+     * GET /vendor-console/ai-agents/role-tools/{roleType}
+     *
+     * @param string $roleType
+     * @return JsonResponse
+     */
+    public function getRoleTools(string $roleType): JsonResponse
+    {
+        try {
+            validateVendorAccess('administrative');
+
+            $nativeToolsService = app(\App\Services\AI\NativeToolsService::class);
+            $allTools = $nativeToolsService->getAllNativeToolsForRole($roleType);
+
+            return response()->json([
+                'success' => true,
+                'data' => $allTools,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error getting role tools', [
+                'role_type' => $roleType,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
      * Obtener vista previa de optimización
      *
      * POST /vendor/ai-agents/{agent}/optimization-preview
@@ -4272,6 +4497,290 @@ class AiAgentController extends Controller
             'success' => true,
             'message' => __tr('Producto eliminado correctamente.'),
         ]);
+    }
+
+    /**
+     * Importar productos desde Excel
+     */
+    public function importProductsExcel(Request $request): JsonResponse
+    {
+        try {
+            validateVendorAccess('administrative');
+
+            $vendorId = getVendorId();
+
+            if (isDemo() && isDemoVendorAccount()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __tr('Functionality is disabled in this demo.'),
+                ], 403);
+            }
+
+            $validator = Validator::make($request->all(), [
+                'file' => 'required|file|mimes:csv,xlsx,xls|max:10240',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validator->errors()->first(),
+                ], 422);
+            }
+
+            $file = $request->file('file');
+            $extension = $file->getClientOriginalExtension();
+            
+            $imported = 0;
+            $errors = [];
+
+            // Si es CSV, leer directamente
+            if ($extension === 'csv') {
+                $handle = fopen($file->getRealPath(), 'r');
+                $header = fgetcsv($handle, 0, ',');
+                
+                while (($row = fgetcsv($handle, 0, ',')) !== false) {
+                    try {
+                        if (empty($row[0])) {
+                            continue;
+                        }
+
+                        \App\Models\AiAgentProduct::create([
+                            'vendors__id' => $vendorId,
+                            'ai_agents__id' => null,
+                            'name' => $row[0] ?? '',
+                            'description' => $row[1] ?? '',
+                            'sku' => $row[2] ?? null,
+                            'category' => $row[3] ?? null,
+                            'price' => isset($row[4]) ? (float) $row[4] : 0,
+                            'stock_available' => isset($row[5]) ? (int) $row[5] : 0,
+                            'track_stock' => true,
+                            'is_active' => true,
+                        ]);
+
+                        $imported++;
+                    } catch (\Exception $e) {
+                        $errors[] = $e->getMessage();
+                    }
+                }
+                fclose($handle);
+            } else {
+                // Para Excel, intentar usar PhpSpreadsheet si está disponible
+                if (class_exists('\PhpOffice\PhpSpreadsheet\IOFactory')) {
+                    $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
+                    $sheet = $spreadsheet->getActiveSheet();
+                    $rows = $sheet->toArray();
+                    array_shift($rows); // Saltar header
+
+                    foreach ($rows as $index => $row) {
+                        try {
+                            if (empty($row[0])) {
+                                continue;
+                            }
+
+                            \App\Models\AiAgentProduct::create([
+                                'vendors__id' => $vendorId,
+                                'ai_agents__id' => null,
+                                'name' => $row[0] ?? '',
+                                'description' => $row[1] ?? '',
+                                'sku' => $row[2] ?? null,
+                                'category' => $row[3] ?? null,
+                                'price' => isset($row[4]) ? (float) $row[4] : 0,
+                                'stock_available' => isset($row[5]) ? (int) $row[5] : 0,
+                                'track_stock' => true,
+                                'is_active' => true,
+                            ]);
+
+                            $imported++;
+                        } catch (\Exception $e) {
+                            $errors[] = "Row " . ($index + 2) . ": " . $e->getMessage();
+                        }
+                    }
+                } else {
+                    return response()->json([
+                        'success' => false,
+                        'message' => __tr('Para importar archivos Excel, por favor convierte tu archivo a formato CSV o instala la extensión PhpSpreadsheet.'),
+                    ], 422);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __tr('Se importaron :count productos correctamente.', ['count' => $imported]),
+                'data' => [
+                    'imported' => $imported,
+                    'errors' => $errors,
+                ],
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error importing products from Excel', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => __tr('Error al importar productos: ') . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Importar productos desde Google Sheets
+     */
+    public function importProductsSheets(Request $request): JsonResponse
+    {
+        try {
+            validateVendorAccess('administrative');
+
+            $vendorId = getVendorId();
+
+            if (isDemo() && isDemoVendorAccount()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __tr('Functionality is disabled in this demo.'),
+                ], 403);
+            }
+
+            $validator = Validator::make($request->all(), [
+                'url' => 'required|url',
+                'credentials' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validator->errors()->first(),
+                ], 422);
+            }
+
+            $sheetsUrl = $request->input('url');
+            $credentialsJson = $request->input('credentials');
+
+            // Extraer el ID del spreadsheet de la URL
+            preg_match('/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/', $sheetsUrl, $matches);
+
+            if (empty($matches[1])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __tr('URL de Google Sheets inválida.'),
+                ], 422);
+            }
+
+            $spreadsheetId = $matches[1];
+
+            // Decodificar credenciales
+            $credentialsArray = json_decode($credentialsJson, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __tr('Las credenciales deben ser un JSON válido.'),
+                ], 422);
+            }
+
+            // Verificar que el servicio existe
+            if (!class_exists(\App\Services\GoogleSheetsService::class)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __tr('El servicio de Google Sheets no está disponible.'),
+                ], 400);
+            }
+
+            // Crear servicio de Google Sheets
+            $sheetsService = new \App\Services\GoogleSheetsService($credentialsArray, true);
+
+            // Obtener hojas del spreadsheet
+            $sheets = $sheetsService->getSpreadsheetSheets($spreadsheetId);
+
+            if (empty($sheets)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __tr('No se encontraron hojas en el documento.'),
+                ], 400);
+            }
+
+            // Obtener primera hoja
+            $sheetName = $sheets[0]['title'];
+
+            // Obtener headers
+            $headers = $sheetsService->getHeaders($spreadsheetId, $sheetName);
+            
+            // Obtener todos los datos usando un approach alternativo
+            $rows = [];
+            try {
+                // Usar reflexión para acceder al servicio protegido
+                $reflection = new \ReflectionClass($sheetsService);
+                $property = $reflection->getProperty('service');
+                $property->setAccessible(true);
+                $service = $property->getValue($sheetsService);
+                
+                $range = "{$sheetName}!A2:Z";
+                $response = $service->spreadsheets_values->get($spreadsheetId, $range);
+                $rows = $response->getValues();
+            } catch (\Exception $e) {
+                Log::error('Error reading Google Sheets', ['error' => $e->getMessage()]);
+                $rows = [];
+            }
+
+            if (empty($rows)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __tr('La hoja está vacía.'),
+                ], 400);
+            }
+
+            // Saltar header
+            array_shift($rows);
+
+            $imported = 0;
+            $errors = [];
+
+            foreach ($rows as $index => $row) {
+                try {
+                    if (empty($row[0])) {
+                        continue;
+                    }
+
+                    \App\Models\AiAgentProduct::create([
+                        'vendors__id' => $vendorId,
+                        'ai_agents__id' => null,
+                        'name' => $row[0] ?? '',
+                        'description' => $row[1] ?? '',
+                        'sku' => $row[2] ?? null,
+                        'category' => $row[3] ?? null,
+                        'price' => isset($row[4]) ? (float) $row[4] : 0,
+                        'stock_available' => isset($row[5]) ? (int) $row[5] : 0,
+                        'track_stock' => true,
+                        'is_active' => true,
+                    ]);
+
+                    $imported++;
+                } catch (\Exception $e) {
+                    $errors[] = "Row " . ($index + 2) . ": " . $e->getMessage();
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __tr('Se importaron :count productos correctamente.', ['count' => $imported]),
+                'data' => [
+                    'imported' => $imported,
+                    'errors' => $errors,
+                ],
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error importing products from Google Sheets', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => __tr('Error al importar desde Google Sheets: ') . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
